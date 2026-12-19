@@ -1,6 +1,6 @@
 # Devotions Zone engine (DFZ-Turbo)
 
-A Christian YouTube channel that runs itself: one ~10 minute devotional video every morning at **5 AM New York**,
+A Christian YouTube channel that runs itself: one 10-15 minute devotional video every morning at **5 AM New York**,
 7 days a week, plus comment replies **Mon, Wed and Fri (max 15 per run)**. It runs on GitHub Actions (free) and uses
 the **DFZ-Turbo** Google Cloud project, so its YouTube quota is separate from the DFZ Engine bots.
 
@@ -9,9 +9,12 @@ the **DFZ-Turbo** Google Cloud project, so its YouTube quota is separate from th
    when God is silent, morning prayer...) and keeps only videos with **400k+ views** as proof of demand.
    Gemini picks ONE Bible story that answers that need (Joseph, David, Job, Daniel, Moses, Jesus, women of faith,
    Psalms), balanced across the pillars, never repeating a story with the same lesson. Nothing is copied.
-2. **Writes the devotion.** About 1,450 words in ~65 illustrated scenes: a hook that speaks to the viewer's pain,
+2. **Writes the devotion.** 10-15 minutes (varies day to day): a hook that speaks to the viewer's pain,
    the Bible story told faithfully, and after each part the narrator preaches it into "your" life - God is still
-   in control. A prayer request invitation in the middle, a short prayer over the viewer at the end.
+   in control. A prayer request invitation in the middle. Endings alternate: some videos end with a 1-2 minute
+   prayer for one need (deliverance, the sick, someone with no hope, peace, provision, grief, family, breakthrough,
+   protection, strength - never the same one twice in a row), others preach through the story to a strong close
+   and a short blessing. Never more than 2 of the same ending in a row.
    At most 4 short King James Version verses (public domain), only ones it is sure of, with the reference.
 3. **Draws it in code.** Hand-drawn stick figures on cream paper with golden light: Joseph in the pit and his coat
    of many colours, the prison, the throne, David and Goliath, Daniel and the lions, the Red Sea, Jesus calming the
@@ -21,7 +24,7 @@ the **DFZ-Turbo** Google Cloud project, so its YouTube quota is separate from th
    channel playlist and emails you a report.
 
 ## Owner rules (locked in the code)
-- New video every day, 5:00 AM New York (`engine/main.py`).
+- New video every day, 5:00 AM New York, 10-15 minutes long (`engine/main.py`).
 - Comment replies Mon/Wed/Fri only, max 15 per run (`engine/comments.py`).
 - Topics come from videos with 400k+ views (`config.yaml` → `topics.min_views`).
 - **No tags from the bot.** Only hashtags in the description. If you want fixed tags on every video, list them in

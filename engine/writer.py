@@ -28,8 +28,7 @@ STRUCTURE
    Show how the same God is working in their situation. Repeat the heart of the message: no matter what you are going
    through, God is still in control, and He has not forgotten you.
 4. Once around the middle, invite viewers to type "Amen" or share a prayer request in the comments.
-5. End: a short, heartfelt prayer over the viewer ("Let's pray..."), then one gentle line inviting them to subscribe
-   and come back tomorrow morning for their next devotion.
+5. {ending_rule}
 
 RULES
 - Speak to "you". Short sentences. Warm, hopeful, never preachy or harsh. British English spelling.
@@ -52,7 +51,7 @@ RULES
   For "calendar" you may give {{"tired": true}}.
 - move: true for about 1 in 4 scenes, where motion adds meaning (walking, the Red Sea crossing, the sun rising, waves).
 - layout: "split" (drawing left, caption right) for most scenes; "top" (caption above the drawing) for about 1 in 6;
-  "center" (big caption only, no drawing; kind = "") for 3-5 key moments (a verse, the main message, the prayer).
+  "center" (big caption only, no drawing; kind = "") for 3-5 key moments (a verse, the main message, a line of the prayer).
 
 ALSO WRITE
 - title: max 65 characters, the kind a hurting believer would click: emotional, hopeful and honest
@@ -74,6 +73,35 @@ Return JSON:
   "short": {{"title": "...", "scenes": [{{"narration": "...", "caption": "...", "underline": "...", "kind": "...", "params": {{}}, "move": false}}]}},
   "youtube": {{"description": "...", "hashtags": ["#..."]}}}}
 """
+
+
+ENDING_PRAYER = """END WITH A PRAYER - {prayer_for}.
+   The last section is headed "A Prayer for You" and lasts about 90 seconds to 2 minutes (220-300 words of the total):
+   the narrator says "Let's pray together" and prays over the viewer, out loud, in the first person plural
+   ("Father, we come to You..."), for exactly this need, tying it back to today's Bible story. Warm, specific,
+   full of faith; no promises of a guaranteed outcome - trust in God's will and His love. It ends with "In Jesus' name, Amen."
+   Use kneel_pray, dove_light, sunrise_hope, gods_hand, jesus_comforts or worship_cross drawings and 1-2 "center" scenes
+   for key lines of the prayer. Then one gentle line inviting them to subscribe and come back tomorrow morning."""
+
+ENDING_PREACH = """END BY PREACHING THROUGH THE STORY (no long prayer this time).
+   The last section is the sermon's climax: bring the whole story together and preach its lesson boldly and lovingly
+   into the viewer's life - what God did then, He can do now; call them to trust Him today. Finish with a one-sentence
+   blessing over the viewer ("May the God of Joseph..."), then one gentle line inviting them to subscribe and come back
+   tomorrow morning."""
+
+# The prayers the channel rotates through when a video ends with a prayer (main.plan_video picks one).
+PRAYERS = [
+    "a prayer for deliverance, for someone who feels trapped, bound or under attack",
+    "a prayer for healing, for someone who is sick or watching a loved one suffer",
+    "a prayer for someone who has lost all hope",
+    "a prayer for peace, for someone overwhelmed by anxiety and fear",
+    "a prayer for provision, for someone struggling with money and bills",
+    "a prayer for a broken family and broken relationships",
+    "a prayer for someone who is grieving a loss",
+    "a prayer for a breakthrough, for someone who has been waiting a long time",
+    "a prayer for protection over the viewer and their family",
+    "a prayer for strength, for someone who is tired and wants to give up",
+]
 
 
 _EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]")
@@ -179,15 +207,21 @@ def words(script: dict) -> int:
     return sum(len(s["narration"].split()) for sec in script["sections"] for s in sec["scenes"])
 
 
-def write(topic: dict, cfg: dict, model: str) -> dict:
-    minutes = cfg["schedule"]["minutes"]
+def write(topic: dict, cfg: dict, model: str, plan: dict | None = None) -> dict:
+    plan = plan or {}
+    minutes = int(plan.get("minutes") or cfg["schedule"]["minutes"])
+    if plan.get("ending") == "prayer":
+        ending_rule = ENDING_PRAYER.format(prayer_for=plan.get("prayer_for") or PRAYERS[0])
+    else:
+        ending_rule = ENDING_PREACH
     wpm = 145
     kinds = "\n".join(f"  - {k}: {v}" for k, v in SCENE_HELP.items())
     ex = "; ".join(f'"{e["title"]}" ({e["views"]:,} views)' for e in topic.get("popular_examples", [])) or "n/a"
     prompt = PROMPT.format(channel=cfg["channel"]["name"], story=topic.get("story", ""), topic=topic["topic"],
                            angle=topic.get("angle", ""), question=topic.get("audience_question", ""), examples=ex,
                            minutes=minutes, words_lo=int(minutes * wpm * 1.0), words_hi=int(minutes * wpm * 1.12),
-                           scenes_lo=int(minutes * 6), scenes_hi=int(minutes * 7.5), kinds=kinds)
+                           scenes_lo=int(minutes * 6), scenes_hi=int(minutes * 7.5), kinds=kinds,
+                           ending_rule=ending_rule)
     best = None
     for attempt in range(3):
         out = ask(prompt, model, temperature=0.9)
@@ -197,7 +231,7 @@ def write(topic: dict, cfg: dict, model: str) -> dict:
         n = words(sc)
         print(f"[writer] draft {attempt + 1}: \"{sc['title']}\" - {n} words, "
               f"{sum(len(s['scenes']) for s in sc['sections'])} scenes, short {len(sc['short']['scenes'])} scenes")
-        if scenes_count(sc) < 25:                      # too thin to be a real 9-11 minute video
+        if scenes_count(sc) < 40:                      # too thin to be a real 10-15 minute video
             continue
         if best is None or abs(n - minutes * wpm) < abs(words(best) - minutes * wpm):
             best = sc
@@ -206,5 +240,6 @@ def write(topic: dict, cfg: dict, model: str) -> dict:
     if not best:
         raise RuntimeError("Gemini did not write a usable script (3 tries)")
     best["topic"] = topic
+    best["plan"] = {"minutes": minutes, "ending": plan.get("ending", "preach"), "prayer_for": plan.get("prayer_for", "")}
     best["words"] = words(best)
     return best

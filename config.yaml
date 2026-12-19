@@ -52,7 +52,11 @@ schedule:   # OWNER RULE: new video EVERY DAY, 7 days a week, 5:00 AM New York -
   timezone: "America/New_York"
   days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
   publish_time: "05:00"
-  minutes: 10                     # target video length (about 9-11 min)
+  minutes: 12                     # fallback length
+  minutes_min: 10                 # OWNER RULE: each video is 10-15 minutes, varying day to day
+  minutes_max: 15
+  # OWNER RULE: endings alternate - some videos end with a prayer for a specific need (deliverance, the sick,
+  # someone with no hope...), the others preach through the story to a strong close (engine/main.py plan_video).
   short: false                    # vertical Short 2 hours after the video: off (owner can turn it on)
   short_delay_hours: 2
   min_review_hours: 0.5

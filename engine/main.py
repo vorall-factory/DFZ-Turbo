@@ -60,6 +60,33 @@ def next_slot(cfg: dict, taken: set[str], now: dt.datetime) -> dt.datetime:
     raise RuntimeError("no publish slot found")
 
 
+def plan_video(cfg: dict, history: list[dict], day: str) -> dict:
+    """OWNER RULES: each video is 10-15 minutes (varies day to day, so stories get room to breathe), and the
+    ending alternates: some videos end with a prayer for a specific need (deliverance, the sick, someone with
+    no hope...), others preach through the story to a strong close. Same day -> same plan (retries match)."""
+    import random
+    s = cfg["schedule"]
+    lo, hi = int(s.get("minutes_min", 10)), int(s.get("minutes_max", 15))
+    lo, hi = max(10, min(lo, 15)), max(10, min(max(hi, lo), 15))
+    rng = random.Random(day)
+    minutes = rng.randint(lo, hi)
+    recent = [h.get("ending") for h in history[-6:]]
+    last2 = recent[-2:]
+    if last2 == ["prayer", "prayer"]:
+        ending = "preach"
+    elif last2 == ["preach", "preach"]:
+        ending = "prayer"
+    else:
+        ending = "prayer" if rng.random() < 0.5 else "preach"
+    prayer_for = ""
+    if ending == "prayer":
+        used = [h.get("prayer_for") for h in history[-8:]]
+        options = [p for p in writer.PRAYERS if p not in used] or writer.PRAYERS
+        prayer_for = rng.choice(options)
+    print(f"[plan] {minutes} min, ending: {ending}" + (f" ({prayer_for})" if prayer_for else ""))
+    return {"minutes": minutes, "ending": ending, "prayer_for": prayer_for}
+
+
 def description(script: dict, cfg: dict, built: dict) -> str:
     yt = script["youtube"]
     parts = [yt["description"].strip()]
@@ -190,8 +217,10 @@ def run(args) -> int:
     if not (isinstance(script, dict) and script.get("sections")):
         yt_search = google_io.YouTube(YT_SECRET) if os.environ.get(YT_SECRET) else None
         popular = topics.gather(yt_search, cfg, len(history)) if yt_search else []
+        plan = plan_video(cfg, history, day)
+        cfg["schedule"]["minutes"] = plan["minutes"]
         topic = topics.choose(cfg, history, popular, model)
-        script = writer.write(topic, cfg, model)
+        script = writer.write(topic, cfg, model, plan)
         write(f"draft_{day}.json", script)        # saved: a retry or the real run reuses this exact video
     else:
         topic = script.get("topic")
@@ -243,11 +272,14 @@ def run(args) -> int:
         topic = script.get("topic", {})
         history.append({"slot_day": day, "video_id": vid, "title": title, "topic": topic.get("topic", ""),
                         "pillar": topic.get("pillar", ""), "story": topic.get("story", ""),
+                        "ending": script.get("plan", {}).get("ending", ""),
+                        "prayer_for": script.get("plan", {}).get("prayer_for", ""),
                         "publish_at": slot.isoformat(), "made": now.isoformat()})
         write("state.json", state)                 # saved first: a later error can never cause a double upload
         report = [f"<p>✅ <b>{title}</b> scheduled for {slot.astimezone(tz):%A %b %d, %I:%M %p} "
                   f"({built['duration'] / 60:.1f} min) — <a href='https://studio.youtube.com/video/{vid}/edit'>review in Studio</a></p>",
-                  f"<p>Topic: {topic.get('topic', '')} - {topic.get('story', '')} [{topic.get('pillar', '')}]</p>"]
+                  f"<p>Topic: {topic.get('topic', '')} - {topic.get('story', '')} [{topic.get('pillar', '')}]<br>"
+                  f"Ending: {'prayer - ' + script.get('plan', {}).get('prayer_for', '') if script.get('plan', {}).get('ending') == 'prayer' else 'preached through the story'}</p>"]
         try:
             yt.set_thumbnail(vid, jpg)
         except Exception as e:
