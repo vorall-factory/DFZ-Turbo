@@ -1,0 +1,71 @@
+# Devotions Zone engine (runs on the DFZ-Turbo Google Cloud project) - settings
+# Edit on GitHub: pencil icon, then Commit.
+channel:
+  name: "Devotions Zone"
+  hashtag: "#DevotionsZone"
+  # OWNER RULE - TAGS: the owner set the channel's tags himself (YouTube Studio > Upload defaults).
+  # The bot sends NO tags of its own. Only the phrases listed here (if any) are sent with each video.
+  tags: []
+  # The channel's story pillars. The bot rotates between them so the channel stays balanced.
+  pillars:
+    - "Joseph: betrayed, thrown in a pit, sold, falsely accused, forgotten in prison - then raised up; God turns evil into good"
+    - "David: the overlooked shepherd boy, facing giants, running from Saul, falling and being restored"
+    - "Job: losing everything, staying faithful in the pain, and God restoring double"
+    - "Daniel and the three Hebrew boys: standing firm, the fiery furnace, the lions' den, God in the fire with you"
+    - "Moses and the Exodus: God making a way, the Red Sea, manna in the wilderness, long seasons of waiting"
+    - "Jesus: His miracles and parables - calming the storm, walking on water, the lost sheep, the prodigal son, healing"
+    - "Women of faith: Ruth, Esther, Hannah, Mary, the woman at the well - courage, loyalty, answered prayer"
+    - "Psalms and God's promises: anxiety, fear, waiting, God's timing, trusting Him when nothing makes sense"
+
+topics:
+  min_views: 400000               # OWNER RULE: only learn from videos with 400k+ views
+  max_views: 0                    # 0 = no upper limit
+  lookback_days: 365              # Bible content is evergreen: look back a full year
+  searches_per_run: 4             # each search costs ~101 YouTube quota units
+  queries:                        # what Christians actually type on YouTube
+    - "story of joseph bible"
+    - "god is in control"
+    - "when god is silent"
+    - "god is preparing you"
+    - "signs god is moving in your life"
+    - "david and goliath bible story"
+    - "story of job bible"
+    - "daniel in the lions den"
+    - "moses red sea bible story"
+    - "jesus calms the storm"
+    - "prodigal son story"
+    - "god will make a way"
+    - "trust god in hard times"
+    - "morning prayer"
+    - "daily devotional"
+    - "god has not forgotten you"
+    - "bible stories for adults"
+    - "ruth and naomi bible story"
+    - "esther bible story"
+    - "psalm 23 explained"
+    - "what god wants you to know"
+    - "christian motivation"
+    - "god's timing"
+    - "powerful sermon"
+
+schedule:   # OWNER RULE: new video EVERY DAY, 7 days a week, 5:00 AM New York - locked in engine/main.py
+  timezone: "America/New_York"
+  days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+  publish_time: "05:00"
+  minutes: 10                     # target video length (about 9-11 min)
+  short: false                    # vertical Short 2 hours after the video: off (owner can turn it on)
+  short_delay_hours: 2
+  min_review_hours: 0.5
+
+voice: "bm_george"                # OWNER RULE: British male narrator (Kokoro "George")
+voice_speed: 0.95                 # a touch slower: calm, preaching pace
+# OWNER RULE - ADS & MID-ROLLS: the bot does NOT handle monetization, ads or mid-roll ads, and never tries to
+# (YouTube's upload API can't set them). The owner sets them manually in YouTube Studio when needed.
+gemini_model: "gemini-flash-latest"
+alert_email: "jimmy@voralltech.com"
+drive_folder: "Devotions Zone"    # created in My Drive: state, drafts, comments memory
+fps: 24
+comments:
+  days: ["Mon", "Wed", "Fri"]     # OWNER RULE: 3 times a week (Mon, Wed, Fri) on every channel - do not change
+  max_per_run: 15                 # OWNER RULE: at most 15 replies per reply day
+  backlog_months: 6
