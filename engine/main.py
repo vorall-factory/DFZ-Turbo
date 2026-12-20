@@ -61,7 +61,8 @@ def next_slot(cfg: dict, taken: set[str], now: dt.datetime) -> dt.datetime:
 
 
 def plan_video(cfg: dict, history: list[dict], day: str) -> dict:
-    """OWNER RULES: each video is 10-15 minutes (varies day to day), and the channel alternates two styles:
+    """OWNER RULES: each video is 10-15 minutes (varies day to day), and the channel mixes two styles, MORE preaching
+    (2 preaching videos, then 1 story video):
     "story"  - the Bible story leads and is connected to what people face today; ends preaching + a blessing.
     "sermon" - preaching leads, the story is only a short starting point; ends with a personal prayer over the
                viewers by need (healing, deliverance, family, money, fear, grief...).
@@ -72,9 +73,10 @@ def plan_video(cfg: dict, history: list[dict], day: str) -> dict:
     lo, hi = max(10, min(lo, 15)), max(10, min(max(hi, lo), 15))
     rng = random.Random(day)
     minutes = rng.randint(lo, hi)
-    last = next((h.get("style") or ("sermon" if h.get("ending") == "prayer" else "story")
-                 for h in reversed(history) if h.get("style") or h.get("ending")), "sermon")
-    style = "story" if last == "sermon" else "sermon"
+    styles = [h.get("style") or ("sermon" if h.get("ending") == "prayer" else "story")
+              for h in history if h.get("style") or h.get("ending")]
+    # OWNER RULE: more preaching videos - 2 preaching videos, then 1 Bible-story video (never 3 preaching in a row)
+    style = "story" if styles[-2:] == ["sermon", "sermon"] else "sermon"
     print(f"[plan] {minutes} min, style: {style}")
     return {"minutes": minutes, "style": style, "ending": "prayer" if style == "sermon" else "preach"}
 
