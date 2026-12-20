@@ -521,6 +521,85 @@ HELP = {
     "lamp_light": "an oil lamp shining light on a path (Your word is a lamp to my feet, guidance, direction)",
 }
 
+
+# ------------------------------------------------------------------ more scenes (variety, Dec 2026)
+def s_prodigal(sk, t, p):
+    sk.ground()
+    sk.rect(70, 560, 230, 320, w=7, fill=(0.86, 0.80, 0.68))                  # the father's house
+    sk.line([(50, 570), (185, 450), (320, 570)], w=7, fill=(0.62, 0.36, 0.24), closed=True)
+    sk.rect(160, 730, 60, 150, w=6, fill=BROWN)
+    figure(sk, 430, pose="celebrate", face="happy", look=1, robe=ROBES[0], beard=GREY, t=t, walk=True)
+    figure(sk, 760, pose="slump", face="sad", look=-1, flip=True, robe=(0.55, 0.50, 0.45), t=t, s=0.92)
+    for k, (x, y) in enumerate(((600, 300), (560, 250), (640, 240))):
+        yy = y - (t * 20 + k * 25) % 50
+        sk.text(x, yy, "\u2665", 46 - k * 6, RED)
+
+
+def s_heals(sk, t, p):
+    sk.ground()
+    jesus(sk, 360, pose="bless", look=1, t=t)
+    glow(sk, 560, 560, 220, GOLD_L, 0.8)
+    figure(sk, 640, pose="sit_ground", seat=GROUND - 60, s=0.85, face="happy" if t > 1.5 else "calm", look=-1,
+           flip=True, up=True, robe=ROBES[3], t=t)
+    sparkles(sk, [(560, 420, 22), (700, 400, 18), (520, 560, 16)], t)
+
+
+def s_water_walk(sk, t, p):
+    for k in range(3):
+        waves(sk, 760 + k * 60, t + k, amp=16)
+    jesus(sk, 360, pose="reach", look=1, t=t, ground=760)
+    figure(sk, 660, ground=820 + 20 * math.sin(t * 1.5), pose="reach", face="shocked", look=-1, flip=True, up=True,
+           robe=ROBES[2], t=t, s=0.9)
+    cloud(sk, 780, 160, 1.1, fill=(0.80, 0.80, 0.82))
+
+
+def s_feeding(sk, t, p):
+    sk.ground()
+    hill(sk, 300, 960, 600, fill=(0.82, 0.86, 0.68))
+    jesus(sk, 260, pose="hold", look=1, t=t)
+    sk.line([(330, 600), (420, 600), (405, 650), (345, 650)], closed=True, w=6, fill=(0.80, 0.62, 0.36))  # basket
+    for k in range(3):
+        sk.circle(350 + k * 25, 592, 14, w=4, fill=(0.90, 0.74, 0.45))                                     # bread
+    for k, x in enumerate((560, 660, 760, 860)):
+        figure(sk, x, pose="sit", seat=GROUND - 110 * 0.55, s=0.55, face="happy", look=-1, flip=True,
+               robe=ROBES[k % len(ROBES)], t=t)
+
+
+def s_samaritan(sk, t, p):
+    sk.ground()
+    hill(sk, 560, 960, 640, fill=(0.86, 0.84, 0.72))
+    glow(sk, 560, 620, 260, GOLD_L, 0.45)
+    figure(sk, 700, pose="sit_ground", seat=GROUND - 60, s=0.85, face="worried", look=-1, flip=True, robe=ROBES[1], t=t)
+    figure(sk, 470, pose="present", s=0.9, face="calm", look=1, robe=ROBES[4], t=t)
+
+
+def s_ark(sk, t, p):
+    sk.ground()
+    cloud(sk, 280, 150, 1.0, fill=(0.78, 0.78, 0.80))
+    cloud(sk, 700, 120, 1.2, fill=(0.78, 0.78, 0.80))
+    sk.line([(250, 620), (830, 620), (760, 860), (320, 860)], closed=True, w=8, fill=BROWN)     # the ark
+    sk.rect(420, 480, 240, 140, w=7, fill=(0.62, 0.42, 0.26))
+    sk.rect(500, 520, 70, 70, w=5, fill=GOLD_L)
+    for k in range(3):
+        sk.seg((330 + k * 30, 660 + k * 60), (760 - k * 30, 660 + k * 60), w=4, color=(0.40, 0.26, 0.16))
+    figure(sk, 150, pose="hold", face="calm", look=1, beard=GREY, robe=ROBES[0], t=t, s=0.9)
+    for k in range(10):
+        x = 300 + k * 60
+        y = 260 + (t * 300 + k * 47) % 200
+        sk.seg((x, y), (x - 8, y + 26), w=3, color=(0.45, 0.55, 0.70), amp=0)
+
+
+SCENES.update({"prodigal_son": s_prodigal, "jesus_heals": s_heals, "walking_on_water": s_water_walk,
+               "feeding_crowd": s_feeding, "good_samaritan": s_samaritan, "noahs_ark": s_ark})
+HELP.update({
+    "prodigal_son": "a father running happily toward his tired son coming home, a house behind (the prodigal son, coming back to God, a father's love, forgiveness)",
+    "jesus_heals": "Jesus blessing a person sitting on the ground who is being healed, light and sparkles (healing, miracles, sickness, Jesus heals the blind man)",
+    "walking_on_water": "Jesus standing on the waves reaching for a frightened man sinking in the water (Peter walking on water, fear, keep your eyes on Jesus)",
+    "feeding_crowd": "Jesus holding a basket of bread with people sitting on a hillside (feeding the 5,000, God provides, little becomes much)",
+    "good_samaritan": "a kind traveller kneeling to help a hurt man sitting by the road (the Good Samaritan, kindness, loving your neighbour)",
+    "noahs_ark": "an old man next to a big wooden ark under rain clouds (Noah, obeying God, building in faith before the storm)",
+})
+
 # Generic scenes that make sense on a Bible channel (modern people today); the AI/money/office ones are removed.
 KEEP_GENERIC = {"worried_bed", "road_future", "crossroads", "lightbulb", "phone_scroll", "big_clock", "climb_stairs",
                 "stand_out_crowd", "open_door", "leave_cage", "mountain_top", "hourglass", "mirror", "thinking",
