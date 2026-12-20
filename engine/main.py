@@ -220,6 +220,8 @@ def run(args) -> int:
         plan = plan_video(cfg, history, day)
         cfg["schedule"]["minutes"] = plan["minutes"]
         topic = topics.choose(cfg, history, popular, model)
+        # OWNER RULE: don't lean on the same drawings video after video
+        cfg["recent_kinds"] = sorted({k for h in history[-2:] for k in (h.get("kinds") or [])})
         script = writer.write(topic, cfg, model, plan)
         write(f"draft_{day}.json", script)        # saved: a retry or the real run reuses this exact video
     else:
@@ -275,6 +277,8 @@ def run(args) -> int:
             raise
         topic = script.get("topic", {})
         history.append({"slot_day": day, "video_id": vid, "title": title, "topic": topic.get("topic", ""),
+                        "kinds": sorted({s.get("kind") for sec in script.get("sections", []) for s in sec.get("scenes", [])
+                                         if s.get("kind")}),
                         "pillar": topic.get("pillar", ""), "story": topic.get("story", ""),
                         "ending": script.get("plan", {}).get("ending", ""),
                         "prayer_for": script.get("plan", {}).get("prayer_for", ""),

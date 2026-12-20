@@ -3,10 +3,16 @@ from __future__ import annotations
 
 import subprocess
 import wave
+import zlib
 
 import numpy as np
 
 from . import render, voices
+
+
+def _vseed(script: dict) -> int:
+    """Each video gets its own look for every drawing (camera, mirror, background) - OWNER RULE: no identical repeats."""
+    return zlib.crc32(str(script.get("title", "")).encode()) % 1_000_000
 
 SR = voices.SR
 GAP = 0.32          # pause between scenes (s)
@@ -102,8 +108,9 @@ def build_main(script: dict, cfg: dict, wav: str, mp4: str, seconds: float | Non
     gaps[-1] = TAIL
     plan, audio = _timeline(scenes, cfg, gaps)
     _wav(wav, audio)
+    vs = _vseed(script)
     cards = [render.Card(s["kind"] or None, s["params"], s["caption"], s["underline"], s["layout"],
-                         seed=i * 7 + 1, move=s["move"]) for i, s in enumerate(scenes)]
+                         seed=i * 7 + 1, move=s["move"], variant=vs + i * 131) for i, s in enumerate(scenes)]
     _ensure(cards, plan)
     total = _encode(cards, plan, cfg.get("fps", 24), (1920, 1080), wav, mp4, seconds)
     for k, sec in enumerate(script["sections"]):
@@ -126,15 +133,17 @@ def build_short(script: dict, cfg: dict, wav: str, mp4: str) -> float:
         gaps[-1] = 0.8
         plan, audio = _timeline(scenes, cfg, gaps)
     _wav(wav, audio)
+    vs = _vseed(script) + 7
     cards = [render.Card(s["kind"], s["params"], s["caption"], s["underline"], "vertical",
-                         seed=i * 11 + 5, move=s["move"]) for i, s in enumerate(scenes)]
+                         seed=i * 11 + 5, move=s["move"], variant=vs + i * 131) for i, s in enumerate(scenes)]
     _ensure(cards, plan)
     return _encode(cards, plan, cfg.get("fps", 24), (1080, 1920), wav, mp4, 59.0)
 
 
 def thumbnail(script: dict, jpg: str):
     th = script["thumbnail"]
-    card = render.Card(th["kind"], {}, th["text"], th["underline"], "thumb", seed=99, mark=False)
+    card = render.Card(th["kind"], {}, th["text"], th["underline"], "thumb", seed=99, mark=False,
+                       variant=_vseed(script) + 99)
     card.ensure(1.0)
     f = card.frame(5.0, intro=False)
     bad = render.check_frame(card, f)

@@ -25,7 +25,7 @@ import cairocffi as cairo
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from . import draw
+from . import draw, vary
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT_BOLD = os.path.join(ROOT, "assets", "fonts", "LiberationSerif-Bold.ttf")
@@ -233,8 +233,11 @@ class Card:
     """One scene's picture: illustration + caption, rendered for any time t."""
 
     def __init__(self, kind: str, params: dict | None, caption: str, underline: str = "",
-                 layout: str = "split", seed: int = 0, move: bool = False, align: str = "left", mark: bool = True):
+                 layout: str = "split", seed: int = 0, move: bool = False, align: str = "left", mark: bool = True,
+                 variant: int | None = None):
         self.kind = kind if kind in draw.SCENES else None
+        self.variant = variant              # OWNER RULE: same drawing never looks the same twice (engine/vary.py)
+        self._vary_off = False
         self.params = dict(params or {})
         self.params["move"] = bool(move)
         self.caption = (caption or "").strip()
@@ -252,6 +255,10 @@ class Card:
     def _sketch(self, t: float) -> draw.Sketch:
         sk = draw.Sketch(self.seed)
         draw.SCENES[self.kind](sk, t, self.params)
+        if self.variant is not None and not self._vary_off:
+            note = vary.vary(sk, self.variant, self.kind, sketch_problems, draw.Sketch, draw.GROUND)
+            if note == "kept original":
+                self._vary_off = True
         return sk
 
     def problems(self, duration: float) -> list[str]:
