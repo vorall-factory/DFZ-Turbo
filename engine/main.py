@@ -61,30 +61,22 @@ def next_slot(cfg: dict, taken: set[str], now: dt.datetime) -> dt.datetime:
 
 
 def plan_video(cfg: dict, history: list[dict], day: str) -> dict:
-    """OWNER RULES: each video is 10-15 minutes (varies day to day, so stories get room to breathe), and the
-    ending alternates: some videos end with a prayer for a specific need (deliverance, the sick, someone with
-    no hope...), others preach through the story to a strong close. Same day -> same plan (retries match)."""
+    """OWNER RULES: each video is 10-15 minutes (varies day to day), and the channel alternates two styles:
+    "story"  - the Bible story leads and is connected to what people face today; ends preaching + a blessing.
+    "sermon" - preaching leads, the story is only a short starting point; ends with a personal prayer over the
+               viewers by need (healing, deliverance, family, money, fear, grief...).
+    Same day -> same plan (retries match)."""
     import random
     s = cfg["schedule"]
     lo, hi = int(s.get("minutes_min", 10)), int(s.get("minutes_max", 15))
     lo, hi = max(10, min(lo, 15)), max(10, min(max(hi, lo), 15))
     rng = random.Random(day)
     minutes = rng.randint(lo, hi)
-    recent = [h.get("ending") for h in history[-6:]]
-    last2 = recent[-2:]
-    if last2 == ["prayer", "prayer"]:
-        ending = "preach"
-    elif last2 == ["preach", "preach"]:
-        ending = "prayer"
-    else:
-        ending = "prayer" if rng.random() < 0.5 else "preach"
-    prayer_for = ""
-    if ending == "prayer":
-        used = [h.get("prayer_for") for h in history[-8:]]
-        options = [p for p in writer.PRAYERS if p not in used] or writer.PRAYERS
-        prayer_for = rng.choice(options)
-    print(f"[plan] {minutes} min, ending: {ending}" + (f" ({prayer_for})" if prayer_for else ""))
-    return {"minutes": minutes, "ending": ending, "prayer_for": prayer_for}
+    last = next((h.get("style") or ("sermon" if h.get("ending") == "prayer" else "story")
+                 for h in reversed(history) if h.get("style") or h.get("ending")), "sermon")
+    style = "story" if last == "sermon" else "sermon"
+    print(f"[plan] {minutes} min, style: {style}")
+    return {"minutes": minutes, "style": style, "ending": "prayer" if style == "sermon" else "preach"}
 
 
 def pick_voice(cfg: dict, wanted, history: list) -> str:
@@ -227,6 +219,9 @@ def run(args) -> int:
     print(f"[engine] video for {slot.astimezone(tz):%a %b %d %I:%M %p}")
 
     script = None if args.rewrite else read(f"draft_{day}.json", None)
+    if isinstance(script, dict) and script.get("sections") and script.get("rules_v") != writer.RULES_VERSION:
+        print("[engine] saved draft was written under older rules - writing it again")
+        script = None
     if not (isinstance(script, dict) and script.get("sections")):
         yt_search = google_io.YouTube(YT_SECRET) if os.environ.get(YT_SECRET) else None
         popular = topics.gather(yt_search, cfg, len(history)) if yt_search else []
@@ -296,13 +291,14 @@ def run(args) -> int:
                                          if s.get("kind")}),
                         "pillar": topic.get("pillar", ""), "story": topic.get("story", ""),
                         "ending": script.get("plan", {}).get("ending", ""),
+                        "style": script.get("plan", {}).get("style", ""),
                         "prayer_for": script.get("plan", {}).get("prayer_for", ""),
                         "publish_at": slot.isoformat(), "made": now.isoformat()})
         write("state.json", state)                 # saved first: a later error can never cause a double upload
         report = [f"<p>✅ <b>{title}</b> scheduled for {slot.astimezone(tz):%A %b %d, %I:%M %p} "
                   f"({built['duration'] / 60:.1f} min) — <a href='https://studio.youtube.com/video/{vid}/edit'>review in Studio</a></p>",
                   f"<p>Topic: {topic.get('topic', '')} - {topic.get('story', '')} [{topic.get('pillar', '')}]<br>"
-                  f"Ending: {'prayer - ' + script.get('plan', {}).get('prayer_for', '') if script.get('plan', {}).get('ending') == 'prayer' else 'preached through the story'}</p>"]
+                  f"Style: {'preaching + personal prayer' if script.get('plan', {}).get('style') == 'sermon' else 'Bible story + blessing'}</p>"]
         try:
             yt.set_thumbnail(vid, jpg)
         except Exception as e:
