@@ -230,6 +230,8 @@ def write(topic: dict, cfg: dict, model: str, plan: dict | None = None) -> dict:
     best = None
     for attempt in range(3):
         out = ask(prompt, model, temperature=0.9)
+        if isinstance(out, list):                  # the 'lite' fallback model sometimes wraps the answer in a list
+            out = next((x for x in out if isinstance(x, dict) and x.get("sections")), None)
         if not isinstance(out, dict) or not out.get("sections"):
             continue
         sc = normalise(out)

@@ -106,9 +106,18 @@ def choose(cfg: dict, history: list[dict], popular: list[dict], model: str) -> d
     pop = "\n".join(f'- id={v["id"]} | {v["views"]:,} views | "{v["title"]}" ({v["channel"]}, {v["published"]})'
                     for v in popular) or "- (search unavailable today: rely on what you know is in demand)"
     pillars = "\n".join(f"- {PILLAR_SHORT[i] if i < len(PILLAR_SHORT) else 'Other'}: {p}" for i, p in enumerate(ch["pillars"]))
-    out = ask(PROMPT.format(channel=ch["name"], pillars=pillars, pillar_counts=counts, done=done, popular=pop,
+    out = None
+    for attempt in range(3):                       # Gemini can be busy or answer in the wrong shape: ask again
+        out = ask(PROMPT.format(channel=ch["name"], pillars=pillars, pillar_counts=counts, done=done, popular=pop,
                             days=cfg["topics"].get("lookback_days", 365), minutes=cfg["schedule"]["minutes"]),
               model, temperature=1.0)
+        if isinstance(out, list):                  # the 'lite' fallback model sometimes wraps the answer in a list
+            out = next((x for x in out if isinstance(x, dict) and x.get("topic")), None)
+        if isinstance(out, dict) and not out.get("topic"):       # ...or inside one extra key
+            out = next((v for v in out.values() if isinstance(v, dict) and v.get("topic")), out)
+        if isinstance(out, dict) and out.get("topic"):
+            break
+        print(f"[topics] no usable topic from Gemini (try {attempt + 1} of 3) - asking again")
     if not isinstance(out, dict) or not out.get("topic"):
         raise RuntimeError("Gemini did not choose a topic")
     out["pillar"] = pillar_name(out.get("pillar"))
