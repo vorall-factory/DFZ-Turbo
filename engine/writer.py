@@ -71,8 +71,11 @@ ALSO WRITE
   Include the main Bible reference. No links.
 - youtube.hashtags: 3-5 hashtags people follow (e.g. #faith #biblestory #godisincontrol #jesus #prayer), strictly about this video.
 
+- voice: the narrator for THIS video, one of: {voices}. Use the main voice (am_echo) unless another clearly
+  suits this video better.
+
 Return JSON:
-{{"title": "...", "sections": [{{"heading": "...", "scenes": [{{"narration": "...", "caption": "...", "underline": "...",
+{{"title": "...", "voice": "am_echo", "sections": [{{"heading": "...", "scenes": [{{"narration": "...", "caption": "...", "underline": "...",
    "kind": "...", "params": {{}}, "move": false, "layout": "split"}}]}}],
   "thumbnail": {{"text": "...", "underline": "...", "kind": "..."}},
   "short": {{"title": "...", "scenes": [{{"narration": "...", "caption": "...", "underline": "...", "kind": "...", "params": {{}}, "move": false}}]}},
@@ -200,6 +203,7 @@ def normalise(script: dict) -> dict:
     script["youtube"] = {"description": txt(yt.get("description"), 3500),
                          "hashtags": [h for h in (hashtag(x) for x in (yt.get("hashtags") or [])) if h][:5],
                          "tags": []}          # OWNER RULE: the bot writes no tags (the owner set them in Studio)
+    script["voice"] = txt(script.get("voice"), 20)
     script["title"] = txt(script.get("title"), 100) or "God Is Still in Control"
     return script
 
@@ -222,7 +226,8 @@ def write(topic: dict, cfg: dict, model: str, plan: dict | None = None) -> dict:
     wpm = 145
     kinds = "\n".join(f"  - {k}: {v}" for k, v in SCENE_HELP.items())
     ex = "; ".join(f'"{e["title"]}" ({e["views"]:,} views)' for e in topic.get("popular_examples", [])) or "n/a"
-    prompt = PROMPT.format(plain_rule=plain.RULE, channel=cfg["channel"]["name"], story=topic.get("story", ""), topic=topic["topic"],
+    prompt = PROMPT.format(voices="; ".join(f"{k} = {v}" for k, v in (cfg.get("voices") or {cfg.get("voice", "am_echo"): "main"}).items()),
+                           plain_rule=plain.RULE, channel=cfg["channel"]["name"], story=topic.get("story", ""), topic=topic["topic"],
                            angle=topic.get("angle", ""), question=topic.get("audience_question", ""), examples=ex,
                            minutes=minutes, words_lo=int(minutes * wpm * 1.0), words_hi=int(minutes * wpm * 1.12),
                            scenes_lo=int(minutes * 6), scenes_hi=int(minutes * 7.5), kinds=kinds,
