@@ -227,6 +227,10 @@ def run(args) -> int:
         script = writer.normalise(script)       # re-check drafts saved by older versions of the bot
         script["topic"] = topic or {}
         print(f"[engine] using the saved draft: \"{script['title']}\"")
+    if not script.get("plain_checked"):          # OWNER RULE: easy to understand for everyone (engine/plain.py)
+        writer.make_plain(script, cfg, model)
+        script["plain_checked"] = True
+        write(f"draft_{day}.json", script)
 
     work = tempfile.mkdtemp(prefix="dz_")
     try:

@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 from .draw import SCENE_HELP, SCENES
+from . import plain
 from .gemini import ask
 
 PROMPT = """You write the daily devotional video for the Christian YouTube channel "{channel}".
@@ -30,12 +31,16 @@ STRUCTURE
 4. Once around the middle, invite viewers to type "Amen" or share a prayer request in the comments.
 5. {ending_rule}
 
+{plain_rule}
+
 RULES
 - Speak to "you". Short sentences. Warm, hopeful, never preachy or harsh. British English spelling.
 - Be faithful to the Bible: tell only what Scripture says; if you add how someone might have felt, say it as
   imagination ("I imagine...", "he must have felt..."). Never invent events, names, numbers or verses.
-- Quote at most 4 short verses, only ones you are certain of, from the King James Version, word for word,
-  and say the reference ("Genesis 50, verse 20"). If unsure of the exact wording, paraphrase instead and say "the Bible tells us".
+- Quote at most 4 short verses, only ones you are certain of, from the World English Bible (modern English,
+  public domain), word for word, and say the reference ("Genesis 50, verse 20"). Right after each verse, say in one
+  simple sentence what it means for the listener. If unsure of the exact wording, paraphrase in plain words and say
+  "the Bible tells us". Never use King James / old English words (thee, thou, unto, behold).
 - No denominational arguments, no politics, no prosperity promises ("God will make you rich"), no medical or money advice.
   Never say that a person's suffering is their fault.
 - Original writing only. Never reuse another creator's title, phrasing or structure.
@@ -217,7 +222,7 @@ def write(topic: dict, cfg: dict, model: str, plan: dict | None = None) -> dict:
     wpm = 145
     kinds = "\n".join(f"  - {k}: {v}" for k, v in SCENE_HELP.items())
     ex = "; ".join(f'"{e["title"]}" ({e["views"]:,} views)' for e in topic.get("popular_examples", [])) or "n/a"
-    prompt = PROMPT.format(channel=cfg["channel"]["name"], story=topic.get("story", ""), topic=topic["topic"],
+    prompt = PROMPT.format(plain_rule=plain.RULE, channel=cfg["channel"]["name"], story=topic.get("story", ""), topic=topic["topic"],
                            angle=topic.get("angle", ""), question=topic.get("audience_question", ""), examples=ex,
                            minutes=minutes, words_lo=int(minutes * wpm * 1.0), words_hi=int(minutes * wpm * 1.12),
                            scenes_lo=int(minutes * 6), scenes_hi=int(minutes * 7.5), kinds=kinds,
@@ -243,3 +248,18 @@ def write(topic: dict, cfg: dict, model: str, plan: dict | None = None) -> dict:
     best["plan"] = {"minutes": minutes, "ending": plan.get("ending", "preach"), "prayer_for": plan.get("prayer_for", "")}
     best["words"] = words(best)
     return best
+
+
+def make_plain(script: dict, cfg: dict, model: str) -> None:
+    """OWNER RULE (all channels): easy to understand - same quality, simpler words (see engine/plain.py).
+    Rewrites only the lines that read too hard, before the voice is recorded. Never raises."""
+    ch = cfg["channel"]["name"]
+    scenes = [s for sec in script.get("sections", []) for s in sec.get("scenes", [])]
+    plain.simplify(scenes, ask, model, ch, label="main video")
+    short = script.get("short") if isinstance(script.get("short"), dict) else {}
+    if short.get("scenes"):
+        plain.simplify(short["scenes"], ask, model, ch, label="Short")
+    yt = script.get("youtube") if isinstance(script.get("youtube"), dict) else {}
+    if yt.get("description"):
+        yt["description"] = plain.simplify_text(yt["description"], ask, model, ch, label="description")
+    script["words"] = words(script)
