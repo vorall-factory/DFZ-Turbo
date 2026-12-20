@@ -71,11 +71,11 @@ ALSO WRITE
   Include the main Bible reference. No links.
 - youtube.hashtags: 3-5 hashtags people follow (e.g. #faith #biblestory #godisincontrol #jesus #prayer), strictly about this video.
 
-- voice: the narrator for THIS video, one of: {voices}. Use the main voice (am_echo) unless another clearly
+- voice: the narrator for THIS video, one of: {voices}. Use the main voice (am_liam) unless another clearly
   suits this video better.
 
 Return JSON:
-{{"title": "...", "voice": "am_echo", "sections": [{{"heading": "...", "scenes": [{{"narration": "...", "caption": "...", "underline": "...",
+{{"title": "...", "voice": "am_liam", "sections": [{{"heading": "...", "scenes": [{{"narration": "...", "caption": "...", "underline": "...",
    "kind": "...", "params": {{}}, "move": false, "layout": "split"}}]}}],
   "thumbnail": {{"text": "...", "underline": "...", "kind": "..."}},
   "short": {{"title": "...", "scenes": [{{"narration": "...", "caption": "...", "underline": "...", "kind": "...", "params": {{}}, "move": false}}]}},

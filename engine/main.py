@@ -91,7 +91,7 @@ def pick_voice(cfg: dict, wanted, history: list) -> str:
     """OWNER RULE (all channels except Nurse Marie Pierre): am_echo is the main narrator; Gemini may choose am_liam
     or af_heart when that voice clearly suits the video better. Never 3 videos in a row without the main voice."""
     pool = cfg.get("voices") or {}
-    main_v = cfg.get("voice", "am_echo")
+    main_v = cfg.get("voice", "am_liam")
     if not wanted or wanted not in pool or wanted == main_v:
         return main_v
     last = [h.get("voice", main_v) for h in history[-2:]]
