@@ -62,10 +62,8 @@ schedule:   # OWNER RULE: new video EVERY DAY, 7 days a week, 5:00 AM New York -
   min_review_hours: 0.5
 
 voice: "am_echo"                 # OWNER RULE (Devotions Zone, Dec 21 2026): am_echo is the main narrator (was am_liam)
-voices:                          # OWNER RULE: the bot may pick one of the others when it clearly suits the video better
-  am_echo: "main narrator - clear, warm American male; use for most videos"
-  am_liam: "American male with a different, more casual energy - use when the video is better suited to it"
-  af_heart: "warm American female - use when a woman's voice is better for the story or the audience"
+voices:                          # OWNER RULE (Devotions Zone): am_echo ONLY - no switching to other voices
+  am_echo: "the only narrator - clear, warm American male"
 voice_speed: 0.90                 # OWNER RULE: slow, calm preaching pace - people need time to absorb the message
 # OWNER RULE - ADS & MID-ROLLS: the bot does NOT handle monetization, ads or mid-roll ads, and never tries to
 # (YouTube's upload API can't set them). The owner sets them manually in YouTube Studio when needed.
