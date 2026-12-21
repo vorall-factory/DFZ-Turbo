@@ -62,11 +62,11 @@ ALSO WRITE
   Include the main Bible reference. No links.
 - youtube.hashtags: 3-5 hashtags people follow (e.g. #faith #biblestory #godisincontrol #jesus #prayer), strictly about this video.
 
-- voice: the narrator for THIS video, one of: {voices}. Use the main voice (am_liam) unless another clearly
+- voice: the narrator for THIS video, one of: {voices}. Use the main voice (am_echo) unless another clearly
   suits this video better.
 
 Return JSON:
-{{"title": "...", "voice": "am_liam", "sections": [{{"heading": "...", "scenes": [{{"narration": "...", "caption": "...", "underline": "...",
+{{"title": "...", "voice": "am_echo", "sections": [{{"heading": "...", "scenes": [{{"narration": "...", "caption": "...", "underline": "...",
    "kind": "...", "params": {{}}, "move": false, "layout": "split"}}]}}],
   "thumbnail": {{"text": "...", "underline": "...", "kind": "..."}},
   "short": {{"title": "...", "scenes": [{{"narration": "...", "caption": "...", "underline": "...", "kind": "...", "params": {{}}, "move": false}}]}},
@@ -244,7 +244,7 @@ def write(topic: dict, cfg: dict, model: str, plan: dict | None = None) -> dict:
     plan = plan or {}
     minutes = int(plan.get("minutes") or cfg["schedule"]["minutes"])
     structure = STYLE_SERMON if plan.get("style") == "sermon" else STYLE_STORY
-    wpm = 145
+    wpm = 132          # slower read (speed 0.90) plus longer pauses, so the video stays 10-15 minutes
     kinds = "\n".join(f"  - {k}: {v}" for k, v in SCENE_HELP.items())
     ex = "; ".join(f'"{e["title"]}" ({e["views"]:,} views)' for e in topic.get("popular_examples", [])) or "n/a"
     prompt = PROMPT.format(voices="; ".join(f"{k} = {v}" for k, v in (cfg.get("voices") or {cfg.get("voice", "am_echo"): "main"}).items()),

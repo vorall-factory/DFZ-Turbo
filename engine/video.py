@@ -15,8 +15,8 @@ def _vseed(script: dict) -> int:
     return zlib.crc32(str(script.get("title", "")).encode()) % 1_000_000
 
 SR = voices.SR
-GAP = 0.32          # pause between scenes (s)
-SECTION_GAP = 0.6   # longer pause at a new section
+GAP = 0.55          # pause between scenes (s) - room to absorb the message (owner rule)
+SECTION_GAP = 1.1   # longer pause at a new section
 TAIL = 6.0          # end-screen time after the last line
 
 
@@ -33,7 +33,7 @@ def _timeline(scenes: list[dict], cfg: dict, gaps: list[float]):
     """Voice every scene; returns per-scene (start, duration) and the full audio track."""
     parts, plan, t = [], [], 0.0
     for i, s in enumerate(scenes):
-        a = voices.speak(s["narration"], cfg.get("voice", "am_liam"), cfg.get("voice_speed", 1.0))
+        a = voices.speak(s["narration"], cfg.get("voice", "am_echo"), cfg.get("voice_speed", 1.0))
         lead = 0.25
         dur = lead + len(a) / SR + gaps[i]
         plan.append((t, dur))

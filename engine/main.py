@@ -82,10 +82,10 @@ def plan_video(cfg: dict, history: list[dict], day: str) -> dict:
 
 
 def pick_voice(cfg: dict, wanted, history: list) -> str:
-    """OWNER RULE (all channels except Nurse Marie Pierre): am_liam is the main narrator here (Devotions Zone); Gemini may choose am_echo
+    """OWNER RULE (all channels except Nurse Marie Pierre): am_echo is the main narrator here (Devotions Zone); Gemini may choose am_liam
     or af_heart when that voice clearly suits the video better. Never 3 videos in a row without the main voice."""
     pool = cfg.get("voices") or {}
-    main_v = cfg.get("voice", "am_liam")
+    main_v = cfg.get("voice", "am_echo")
     if not wanted or wanted not in pool or wanted == main_v:
         return main_v
     last = [h.get("voice", main_v) for h in history[-2:]]
@@ -246,7 +246,7 @@ def run(args) -> int:
         script["plain_checked"] = True
         write(f"draft_{day}.json", script)
 
-    cfg["voice"] = pick_voice(cfg, script.get("voice"), history)     # OWNER RULE: am_liam main; am_echo / af_heart when better
+    cfg["voice"] = pick_voice(cfg, script.get("voice"), history)     # OWNER RULE: am_echo main; am_liam / af_heart when better
     print(f"[voice] {cfg['voice']}")
     work = tempfile.mkdtemp(prefix="dz_")
     try:
