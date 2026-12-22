@@ -34,11 +34,20 @@ PAPER = (244, 239, 227)       # RGB
 INK = (24, 24, 26)
 RED = (204, 41, 36)
 
+# OWNER RULE (Dec 22 2026): crystal clear even on a 55-inch TV - the 16:9 cards are 1440p. They are written in
+# 1920x1080 design units and scaled by UP (the drawings are vector strokes, so they stay sharp at any size).
+UP = 2560 / 1920
+
+
+def _up(v):
+    return None if v is None else tuple(int(round(x * UP)) for x in v)
+
+
 # layout name -> canvas size, illustration box (x, y, size), caption box (x, y, w, h), max font size
 LAYOUTS = {
-    "split":    ((1920, 1080), (60, 110, 900), (1010, 150, 840, 780), 118),
-    "top":      ((1920, 1080), (580, 330, 760), (170, 60, 1580, 300), 104),
-    "center":   ((1920, 1080), None, (220, 180, 1480, 720), 150),
+    "split":    (_up((1920, 1080)), _up((60, 110, 900)), _up((1010, 150, 840, 780)), round(118 * UP)),
+    "top":      (_up((1920, 1080)), _up((580, 330, 760)), _up((170, 60, 1580, 300)), round(104 * UP)),
+    "center":   (_up((1920, 1080)), _up(None), _up((220, 180, 1480, 720)), round(150 * UP)),
     "vertical": ((1080, 1920), (40, 700, 1000), (80, 180, 920, 520), 150),
     "thumb":    ((1280, 720), (10, 50, 640), (650, 70, 600, 580), 150),
 }
