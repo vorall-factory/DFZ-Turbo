@@ -1,0 +1,34 @@
+title: Kenny Turned GRAVITY Off on Christmas 🎄
+seconds: 95
+season: Christmas
+idea: Kenny only wanted to help his neighbor carry a Christmas tree. Now the whole street is on its way to the moon.
+thumb: thing=xmastree tface=huge
+In this world, Kenny can turn off gravity. | power kenny:power,tim:hands thing=car ; sky kenny:up:cool,frank:panic word=gravity
+He's not supposed to. Not since the thing with the swimming pool. | close kenny:shrug:smug ; street mom:hips:mad,kenny:stand:happy word=not
+But it was Christmas Eve, and his neighbor Frank couldn't get his tree off the car. | thing frank:hips:mad thing=car ; close frank:stand:mad word=neighbor
+He pulled. He pushed. He talked to it. The tree said nothing. | street frank:cry:mad,dad:shrug:calm ; close frank:talk:mad word=talked
+I can help, said Kenny. | street kenny:talk:happy,frank:fold:mad
+No, said Frank. | close frank:stand:mad
+So Kenny helped. | power kenny:power:cool,frank:hands thing=xmastree tface=huge
+And the tree went up. So did the car. So did Frank. | power kenny:power:cool,frank:fall thing=car ; float frank:fall word=frank
+Kenny pulled a little to the left. That was the wrong left. | close kenny:power:shock ; empty fx=shake word=wrong
+Now it was the whole street. | float mom:fall,dad:fall ; sky santa:panic word=whole
+Eleven snowmen left the ground. They looked very happy about it. | many tim:point thing=snowman count=11 tmove=float tface=happy
+Grandma went by. She was still knitting. | sky granny:sit:happy thing=cookie ; close granny:talk:happy word=knitting
+The dogs thought it was the best day of their lives. | many tim:cheer:star thing=dog count=16 tmove=float tface=happy
+Every present in town came out of the chimneys, and nobody knew whose was whose anymore. | many maya:hands thing=gift count=26 tmove=float ; street dad:shrug,mom:hands:shock word=nobody
+Put us down, shouted the mayor. | float mayor:fall,cop:fall
+Kenny could do that. He'd done it once. With the pool. | close kenny:think:think ; street kenny:shrug:scared,maya:hips:flat word=once
+You have to do it slowly, said Maya. | street maya:talk:mad,kenny:stand:scared ; close maya:talk:mad word=slowly
+So Kenny did it slowly. It took two hours. Everybody came down like snow. | power kenny:powers:power,mom:fall time=sunset ; sky dad:up:happy,mom:up:happy time=sunset word=everybody
+He only forgot one small thing. Where everybody lives. | close kenny:think:think time=sunset ; close kenny:stand:shock time=sunset word=where
+Not in the right places. Frank came down on his own roof. | roof frank:hips:mad time=sunset
+The mayor came down in a chimney. | roof mayor:shout:yell time=sunset fx=boom ; close mayor:stand:cry time=sunset word=chimney
+And the tree landed in the middle of the road, standing up, with everybody's presents under it. | thing tim:cheer:star thing=xmastree tface=star tsize=2.4 time=night ; many maya:cheer:happy thing=gift count=24 tmove=pop time=night word=presents
+Nobody said a word. | crowd frank:stand face=dot time=night feel=hush
+Then somebody opened one. It was socks. They were for Frank. | thing frank:hold:shock thing=sock time=night tface=happy ; close frank:hold:shock time=night word=frank
+He'd wanted socks for six years. | close frank:hold:cry time=night feel=calm
+So now the whole street has Christmas in the middle of the road. | crowd mom:cheer:happy face=happy time=night ; empty time=night word=middle
+And Kenny counted everybody, just to be sure. Mom. Dad. Frank. The mayor. | street kenny:point:happy,mom:wave:happy,dad:wave:happy time=night ; close kenny:think:think time=night word=mayor
+Who's missing? asked Maya. | street maya:shrug:think,kenny:stand:calm time=night feel=hush
+And far away, on the other side of the moon, somebody said, ho. | sky santa:fall:scream thing=reindeer tface=huge time=night fx=flip feel=scary

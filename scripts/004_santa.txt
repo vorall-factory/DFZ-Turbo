@@ -1,0 +1,57 @@
+title: Kenny BROKE Santa and Now He IS Santa 🎅
+seconds: 170
+season: Christmas
+idea: Kenny flipped gravity at the worst possible moment, and Santa was on the roof. Somebody has to bring the presents now.
+thumb: thing=reindeer tface=dizzy
+In this world, Santa comes to your house at midnight, and you have to be asleep. | roof santa:wave:happy thing=reindeer tface=happy time=night ; sleep kenny:stand:proud time=night word=asleep
+Kenny wasn't asleep. | close kenny:stand:star time=night place=home
+He'd heard steps on the roof. So he did what he always does. He flipped the house. | street kenny:think:think,maya:shrug:scared place=home time=night ; power kenny:powers:power,maya:fall place=home time=night fx=flip word=flipped
+Only for a second. | close kenny:shrug:smug place=home time=night
+But if you're standing on a roof, one second is enough. | roof santa:hands:shock time=night feel=hush ; sky santa:fall:scream time=night fx=flip word=enough
+There was a very long, ho. | sky santa:fall:scream thing=reindeer tface=huge time=night
+And then there was a very short one. | street kenny:hands:shock,maya:hands:shock time=night fx=boom
+Santa was sitting in the snow. He had two left arms now, and stars around his head. | close santa:hands:dizzy time=night ; thing santa:sit:dizzy thing=reindeer tface=dizzy time=night word=stars
+How many fingers am I holding up? asked Maya. | street maya:up:scared,santa:hands:dizzy time=night
+Nobody here has fingers. So that didn't help. | close maya:stand:flat time=night ; close kenny:shrug:flat time=night word=help
+You broke Santa, said Maya. | street maya:hips:mad,kenny:hands:scared time=night ; close maya:talk:mad time=night word=broke
+A little bit, said Kenny. | close kenny:talk:scared time=night
+Santa gave him the hat. There are two billion presents, he said. You have until six. | street santa:hold:dizzy,kenny:hold:shock time=night ; many kenny:hands thing=gift count=45 tmove=still time=night word=billion
+And then he went to sleep in Kenny's bed. With his boots on. | sleep santa:stand:proud time=night
+So Kenny got into the sleigh. | thing kenny:stand:scared,maya:hips:flat thing=sleigh time=night
+The reindeer looked at him. He looked at the reindeer. | thing kenny:stand:scared thing=reindeer tface=flat time=night feel=hush ; close kenny:stand:scared time=night word=looked
+Do you know the way? asked Kenny. | street kenny:talk:happy,elf:fold:flat time=night
+The elf said, it's every house. | close elf:talk:flat time=night
+There are houses on boats, the elf said. There are houses on other houses. | street elf:talk:mad,kenny:hands:flat time=night ; close kenny:hands:dizzy time=night word=other
+And then Kenny had the best idea of his life. Why fly to every house, if you can turn off gravity? | close kenny:think:star time=night ; close kenny:flex:cool time=night word=gravity
+Why don't the presents just fly by themselves? | many elf:hands:shock thing=gift count=40 tmove=float time=night
+That's not how we do it, said the elf. | street elf:talk:mad,kenny:cheer:star time=night
+But it was already happening. | power kenny:powers:power,elf:hands thing=gift tsize=2 tface=star time=night feel=big ; sky kenny:powers:power thing=gift time=night word=already
+Two billion presents went up. They went over the houses, and over the sea, and the moon was gone for eleven minutes. | up maya:point:shock,elf:hands thing=gift tsize=4 time=night ; empty time=night feel=hush word=moon
+And then they all came down. At the same time. | many frank:panic:scream thing=gift count=45 tmove=fall time=night fx=boom ; run mayor:run:scream thing=gift time=night word=same
+Through the chimneys, most of them. | thing dad:hands:shock,mom:hands:shock thing=gift place=home tmove=fall fx=boom time=night
+Frank doesn't have a chimney. He has one now. | close frank:stand:mad time=night place=home ; roof frank:hips:mad thing=gift time=night word=now
+It was finished at ten past twelve. The elf looked at his list for a long time. | street elf:hold:shock,kenny:hips:proud time=night place=street ; close elf:hold:shock time=night word=list
+It usually takes us the whole night, he said. | close elf:talk:sad time=night
+Kenny was very proud. He slept on the sofa. | close kenny:hips:proud time=night ; street kenny:sit:proud,elf:sit:sad place=home time=night word=sofa
+And in the morning, everybody opened their presents. | crowd mom:cheer:happy face=star place=home time=morning
+Grandma got a skateboard. | close granny:cheer:star time=morning place=home ; street granny:run:star,mom:panic:scream place=street time=morning word=skateboard
+Dad got a drum, and now nobody in the house can hear anything. | street dad:cheer:star,mom:cry:flat place=home time=morning ; close mom:hands:flat place=home time=morning word=nobody
+The cop got a doll. He's calling her Susan. | street cop:hug:happy,maya:stand:flat time=morning
+The mayor got a goldfish, and the goldfish got a tie. | thing mayor:hold:flat thing=fish tface=huge time=morning
+And a baby in France got Frank's new drill. | close frank:hands:cry time=morning ; street frank:hips:mad,kenny:shrug:scared time=morning word=drill
+Two billion presents, and not one of them was right. | many elf:cry:cry thing=gift count=45 tface=flat tmove=still time=day ; crowd frank:stand:mad face=flat word=right
+The whole town was standing in front of Kenny's house. | crowd mayor:hips:mad face=mad
+And Kenny looked at Grandma. | close kenny:stand:sad feel=hush
+She'd never been so fast in her life. | run granny:run:star thing=reindeer tface=star feel=fun
+And then somebody laughed. It was the cop. Susan had done his hair. | close cop:cheer:grin ; street cop:cheer:happy,tim:cheer:happy word=susan
+I never wanted a tie anyway, said the mayor. | street mayor:cheer:happy,frank:stand:calm
+I like the drum, said Dad. He said it very loud. | close dad:shout:grin ; crowd dad:cheer:grin face=happy word=loud
+And nobody wanted to change back. | crowd granny:cheer:happy face=happy
+Then the door opened. Santa had slept for eleven hours. He'd never slept at Christmas before. | door santa:up:happy,kenny:stand ; close santa:up:star word=never
+He looked at the street. He looked at Kenny. | street santa:hips:calm,kenny:hands:scared feel=hush ; close santa:stand:calm word=kenny
+And he took off his coat, very slowly, and he gave it to him. | street santa:hold:happy,kenny:hold:shock feel=hush
+Same time next year, said Santa. | close santa:talk:smug
+And he put on his sunglasses, and he walked to the beach. | street santa:walk:proud,elf:hands:shock ; close santa:wave:grin word=beach
+So be nice to Kenny this year. | close kenny:shrug:happy
+He's making the list. | close kenny:hold:smug feel=scary time=night
+And Frank is on it. Twice. | close frank:stand:shock time=night ; huge frank:hands:shock,kenny:cheer thing=gift tface=evil tsize=14 time=night fx=grow word=twice

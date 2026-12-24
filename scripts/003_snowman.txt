@@ -1,0 +1,58 @@
+title: The SNOWMAN Who Ate Our Street ⛄
+seconds: 170
+season: Christmas
+idea: Kenny gave a snowman one tiny drop of his power. The snowman was hungry.
+thumb: thing=snowman tface=evil
+In this world, you should never share your power with a snowman. | huge kenny:hands:shock,maya:panic:scream thing=snowman tface=evil ; close kenny:stand:sad word=never
+Kenny knows that now. | close kenny:shrug:sad feel=hush
+It was a small snowman. He was called Gary. Tim had made him, and he was a bit crooked. | thing tim:cheer:happy thing=snowman tface=flat ; close tim:talk:happy word=crooked
+He looks sad, said Tim. | street tim:point:sad,kenny:stand:calm
+He looks like snow, said Kenny. | close kenny:shrug:smug
+But Tim has a face you can't say no to. | close tim:stand:sad feel=sad
+So Kenny touched the snowman with one finger. He gave him one drop. A crumb of power. | power kenny:power:cool,tim:cheer:star thing=snowman tface=dot tsize=1.7 ; thing tim:hands:star thing=snowman tface=star fx=zap word=crumb
+And Gary opened his eyes. | thing tim:hands:shock thing=snowman tface=huge feel=hush
+And he said, more. | thing kenny:hands:shock thing=snowman tface=evil feel=scary ; close kenny:stand:shock word=more
+Then he ate his own carrot. | thing tim:hands:shock thing=snowman tface=happy tmove=bounce
+Then he ate the mailbox. | street kenny:hands:shock,tim:cheer:happy ; thing frank:hands:shock thing=snowman tface=star tsize=1.8 word=mailbox
+Tim was very proud. His snowman was the only one on the street with a favorite food. It was everything. | thing tim:hips:proud thing=snowman tface=happy tsize=2 ; close tim:talk:star word=everything
+And with every bite, he got a little bigger. | thing frank:panic:scream thing=snowman tface=happy tsize=2.4 tmove=bounce fx=shake
+It's fine, said Kenny. He'll be full in a minute. | close kenny:talk:scared ; close maya:stand:flat word=full
+He ate Frank's car. | thing frank:hips:mad thing=car ; close frank:stand:cry word=car
+He ate Frank's other car. | close frank:kneel:cry feel=sad
+He ate the sign that says, please do not feed the snowman. | sign cop:point:mad sign=DO_NOT_FEED_HIM ; thing cop:hands:shock thing=snowman tface=star tsize=2.6 word=snowman
+He ate the lights, and now he was blinking. | huge tim:cheer:star,frank:hands thing=snowman tface=dizzy tsize=9 time=night
+By eight o'clock, Gary was as tall as the house. By nine, he was looking down on it. | up maya:point:shock,tim:cheer thing=snowman tsize=6 time=night ; huge mom:hands:shock,dad:panic thing=snowman tface=evil tsize=14 time=night fx=grow word=looking
+The mayor came out in his pajamas. He said, this snowman needs a permit. | street mayor:talk:mad,cop:stand time=night ; close mayor:talk:mad time=night word=permit
+Gary ate the permit. | huge mayor:hands:shock,cop:hands thing=snowman tface=happy tsize=13 time=night
+So Kenny tried to lift him. | power kenny:powers:power,maya:hands thing=snowman tface=flat tsize=3 time=night
+Do you know what a snowman weighs who has eaten two cars? | close kenny:powers:power time=night fx=shake
+Kenny knows that now, too. | street kenny:lie:dizzy,maya:hips:flat time=night
+Then he tried to melt him. But he'd never been good at warm. | power kenny:power:power,dad:hands time=night ; street kenny:power:cool,dad:cold:cold time=night fx=freeze word=warm
+Sorry, Dad. | close dad:cold:cold time=night feel=hush
+And Gary was coming down the street now, and he was looking at the big tree on the square. | run mayor:run:scream thing=snowman tface=evil tsize=4 time=night fx=shake ; empty place=square time=night word=square
+It has four thousand lights. The whole town worked on it. | crowd mom:hands:shock face=sad place=square time=night ; many cop:stand:sad thing=xmastree count=1 tsize=4 place=square time=night tmove=still word=worked
+The baker threw his cakes at him. That made it a lot worse. | run x3:run:scream thing=cake place=square time=night ; huge x3:hands:shock thing=snowman tface=star tsize=13 place=square time=night word=worse
+Everybody ran. | run maya:run:scream place=square time=night feel=rush
+Only Tim didn't. | close tim:stand:calm time=night place=square feel=hush
+He walked right up to him, and he looked up. It took a while. | huge tim:stand thing=snowman tface=evil tsize=12 place=square time=night feel=hush
+Gary, he said. What are you still hungry for? | close tim:talk:sad time=night place=square feel=calm
+And Gary thought about it. Nobody had ever asked him. | huge tim:stand thing=snowman tface=dot tsize=12 place=square time=night feel=hush
+Then he bent down. And he pointed with his stick at a window. | huge tim:point,kenny:stand thing=snowman tface=flat tsize=11 place=square time=night
+There was a family in it. They were sitting around a table. They were only eating soup. | street mom:sit:happy,dad:sit:happy,granny:sit:happy place=home time=night feel=calm ; close granny:talk:happy place=home time=night word=soup
+Oh, said Kenny. | close kenny:stand:sad place=square time=night feel=sad
+He's not hungry. He's alone. | street kenny:talk:sad,maya:hug:sad place=square time=night ; close maya:stand:cry place=square time=night word=alone
+So they put a table on the square. It was a very long table. Everybody brought a chair. | crowd granny:hold:happy face=happy place=square time=night feel=calm ; many kenny:hold thing=turkey count=9 place=square time=night tmove=still word=everybody
+And Gary sat down at the end of it, very carefully. | huge kenny:cheer,tim:cheer thing=snowman tface=happy tsize=10 place=square time=night feel=calm
+He had one spoon of soup. | thing granny:hold:happy thing=cauldron place=square time=night tface=happy
+And he said, enough. | huge granny:hug,tim:hug thing=snowman tface=shut tsize=8 place=square time=night feel=calm
+And with every joke, and every song, he got a little smaller. | thing santa:cheer:happy,mom:cheer:happy thing=snowman tface=star tsize=2.4 place=square time=night tmove=dance ; thing tim:cheer:star thing=snowman tface=happy tsize=1.4 place=square time=night tmove=dance word=smaller
+In the morning, he was small again, and a bit crooked. | thing tim:hug:happy thing=snowman tface=happy place=street time=morning feel=calm
+He gave back the mailbox. He gave back the lights. He gave Frank one car. | many frank:hands:shock thing=ornament count=20 tmove=pop time=morning ; thing frank:hug:cry thing=car time=morning word=frank
+He says he doesn't know anything about the other one. | thing frank:hips:mad thing=snowman tface=flat time=morning
+The mayor made it a holiday. Once a year, everybody has to eat soup outside. Nobody knows what it's called. | crowd mayor:up:proud face=happy place=square ; street mayor:talk:proud,mom:shrug:calm place=square word=nobody
+So that was fine. And Kenny will never do it again. | close kenny:talk:happy time=day ; street kenny:stand:proud,maya:stand:calm word=never
+Kenny, said Maya. Where's Tim? | close maya:talk:think feel=hush
+Tim was in the garden. He'd had one more crumb of power on his glove. | street tim:cheer:star,kenny:hands:shock ; close tim:hold:star fx=zap word=crumb
+And he'd found something that looked sad. | thing tim:point:happy thing=xmastree tface=flat feel=hush
+It was the tree. | huge tim:cheer,kenny:panic:scream thing=xmastree tface=evil tsize=17 fx=grow feel=scary
+And it said, more. | up kenny:hands,maya:panic thing=xmastree tface=evil tsize=5 fx=shake feel=scary

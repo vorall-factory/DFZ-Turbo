@@ -1,0 +1,34 @@
+title: Everything Kenny Touches Becomes a GIFT 🎁
+seconds: 95
+season: Christmas
+idea: Kenny wished for more presents. Now everything he touches turns into one, and dinner is at six.
+thumb: thing=turkey tface=huge
+In this world, Kenny can do one new thing every Christmas. | close kenny:flex:cool ; power kenny:powers:power,tim:cheer word=new
+Last year, he could freeze soup. That was not a good year. | street kenny:power:cool,dad:hold:shock place=home fx=freeze ; close dad:hold:cold place=home word=good
+This year he woke up, and he touched his bed. And his bed was a present. | sleep kenny:stand:shock ; thing kenny:hands:shock thing=gift place=home tface=happy tmove=pop fx=pop word=present
+With a bow on it. | close kenny:stand:star place=home
+He touched the lamp. Present. He touched the door. Present. Now there's no door. | many kenny:cheer:star thing=gift count=8 place=home ; empty place=home word=no
+No more making his bed. No more homework. Homework is a present now. | thing kenny:cheer:grin thing=homework place=home ; thing kenny:cheer:grin thing=gift place=home tface=flat fx=pop word=present
+He thought it was the best power of all time. | crowd kenny:cheer:star place=school ; float kenny:powers:star place=school word=best
+Then he patted the cat. | thing kenny:stand:happy thing=cat place=home tface=happy ; thing kenny:hands:shock thing=gift place=home tface=evil tmove=shake fx=pop word=cat
+The present said meow. | thing maya:hands:shock thing=gift place=home tface=evil tmove=shake feel=hush
+Don't touch anything, said Maya. | close maya:talk:mad place=home
+Then his mother came in, and she wanted a hug. | street mom:cheer:happy,kenny:hands:scared place=home ; close mom:up:happy place=home word=hug
+Kenny ran. | run kenny:run:scream place=street
+You can't run on a street full of people at Christmas. Everybody wants to shake your hand. | crowd mayor:up:happy face=happy ; street mayor:hold:happy,kenny:panic:scream word=everybody
+The mayor. Present. The cop. Present. | thing kenny:panic:scream thing=gift tface=huge fx=pop ; many kenny:hands:shock thing=gift count=2 tsize=2.2 tface=huge tmove=shake word=cop
+Santa. That was a big one. | thing kenny:hands:scream thing=gift tface=dizzy tsize=2.4 fx=boom
+He put on gloves. Now he had two very small presents, and cold hands. | street kenny:hands:flat,x2:shrug:calm ; close kenny:stand:cold word=cold
+By five o'clock, there was nobody left. Only Kenny, and four hundred presents. | empty time=sunset feel=hush ; many kenny:kneel:cry thing=gift count=45 tface=flat tmove=still time=sunset word=presents
+And all of them were a little bit angry. | many kenny:hands:scared thing=gift count=45 tface=evil tmove=shake time=sunset feel=scary
+Kenny sat down in the snow. How do you get somebody out of a present? | close kenny:stand:sad time=sunset feel=sad ; close kenny:think:think time=sunset word=out
+Oh, said Kenny. | close kenny:stand:shock time=night feel=hush
+He opened one. | thing kenny:hold:happy thing=gift time=night tface=star
+It was his mother. She'd had the best nap of her life. | street mom:cheer:star,kenny:hands:happy time=night ; close mom:up:proud time=night word=nap
+So he opened all of them. He opened four hundred presents in one night. | many kenny:cheer:grin thing=gift count=40 tmove=pop tface=star time=night ; crowd santa:cheer:happy face=happy time=night word=night
+That's what he'd wished for. | close kenny:shrug:dizzy time=night
+Everybody in the whole town came out, stretched, and asked what day it was. | crowd mayor:up:happy face=dizzy time=night
+The cat was the last one. She didn't come out. She likes it in there. | thing kenny:shrug:flat thing=gift tface=happy time=night place=home ; close maya:shrug:happy time=night word=likes
+Then everybody sat down for dinner. And Kenny was so hungry that he forgot. | thing kenny:hold:star thing=turkey tface=huge place=home time=night ; close kenny:hold:star place=home time=night word=forgot
+He touched his own nose. | close kenny:hands:dot place=home time=night feel=hush
+If you find a present this year, and it's breathing, please open it. | thing thing=gift tface=huge tmove=shake place=home time=night feel=scary tsize=1.8
