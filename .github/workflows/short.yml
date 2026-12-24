@@ -64,7 +64,7 @@ jobs:
       - name: Draw this machine's piece
         run: |
           for i in 1 2; do         # a piece that crashes is drawn once more
-            time timeout 60m python -m engine.story $NAME --piece ${{ matrix.piece }} --of $PIECES && exit 0
+            time timeout 100m python -m engine.story $NAME --piece ${{ matrix.piece }} --of $PIECES && exit 0
           done
           exit 1
       - uses: actions/upload-artifact@v4

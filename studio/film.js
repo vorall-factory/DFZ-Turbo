@@ -49,5 +49,5 @@ window.draw = (t) => {
   if (!window.QUIET) captions(t, s.y || 1330);
   return out.toDataURL("image/jpeg", 0.93);
 };
-window.ready = document.fonts.load("900 90px Montserrat").then(() => 1);
+window.GL = gl; window.ready = document.fonts.load("900 90px Montserrat").then(() => 1);
 }

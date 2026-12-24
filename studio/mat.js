@@ -14,7 +14,7 @@ const paint = (f, bump = 2, n = N) => {
   const B = mk(), gb = B.getContext("2d"), ib = gb.createImageData(n, n);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = H[y * n + ((x + 1) % n)] - H[y * n + ((x + n - 1) % n)], c = H[((y + 1) % n) * n + x] - H[((y + n - 1) % n) * n + x], dx = -a * bump * 4, dy = c * bump * 4, l = Math.hypot(dx, dy, 1); ib.data.set([127.5 + (127.5 * dx) / l, 127.5 + (127.5 * dy) / l, 127.5 + 127.5 / l, 255], (y * n + x) * 4); }
   gb.putImageData(ib, 0, 0);
-  const t = (c, s) => { const q = new T.CanvasTexture(c); q.wrapS = q.wrapT = T.RepeatWrapping; q.anisotropy = 8; if (s) q.colorSpace = T.SRGBColorSpace; return q; };
+  const t = (c, s) => { const q = new T.CanvasTexture(c); q.wrapS = q.wrapT = T.RepeatWrapping; q.anisotropy = 1; if (s) q.colorSpace = T.SRGBColorSpace; return q; };
   return { map: t(C, 1), normalMap: t(B), roughnessMap: t(R) };
 };
 const make = (f, bump, size, o = {}) => { let m; return () => (m ||= Object.assign(new T.MeshStandardMaterial({ ...paint(f, bump), roughness: 1, ...o }), { userData: { size } })); };       // size = how many meters one tile covers

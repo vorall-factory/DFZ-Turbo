@@ -2,7 +2,7 @@
 import { T, rb, at, rnd, clamp, sm, mix } from "./core.js";
 import { cloth, denim } from "./mat.js";
 const G = (p, x = 0, y = 0, z = 0) => at(new T.Group(), x, y, z, p), PI = Math.PI;
-const S = (c, o = {}) => new T.MeshPhysicalMaterial({ color: c, roughness: 0.48, clearcoat: 0.25, clearcoatRoughness: 0.5, ...o });
+const S = (c, { clearcoat, clearcoatRoughness, ...o } = {}) => new T.MeshStandardMaterial({ color: c, roughness: 0.42, ...o });
 const m_ = (m) => (m.isMaterial ? m : S(m));
 export const b = (p, w, h, d, x, y, z, m, r = 0.045) => at(rb(w, h, d, r, m_(m), 4), x, y, z, p);
 // ---------- faces: a few thick lines. e = eyes, m = mouth, w = brows [height, angle], extra
@@ -50,7 +50,7 @@ export function person(p, o) {
   });
   b(torso, 0.3, 0.12, 0.28, 0, hb + 0.03, 0, skin, 0.04);
   const head = G(torso, 0, hb + 0.07, 0), hw = 0.7, hh = 0.64, hd = 0.62; b(head, hw, hh, hd, 0, hh / 2, 0, skin, 0.15);
-  const fc = document.createElement("canvas"); fc.width = fc.height = 512; const ft = new T.CanvasTexture(fc); ft.colorSpace = T.SRGBColorSpace; ft.anisotropy = 8;
+  const fc = document.createElement("canvas"); fc.width = fc.height = 512; const ft = new T.CanvasTexture(fc); ft.colorSpace = T.SRGBColorSpace; ft.anisotropy = 1;
   const fm = new T.MeshStandardMaterial({ map: ft, transparent: true, roughness: 0.55, depthWrite: false, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: 0 }); at(new T.Mesh(new T.PlaneGeometry(0.6, 0.6), fm), 0, hh * 0.49, hd / 2 + 0.003, head).renderOrder = 2;
   const q = { r, B, l, torso, arms, head, ft, fm, g: fc.getContext("2d"), o, W, D, hb, L, hw, hh, hd, size: o.size || 1, high: L + hb + 0.07 + hh };
   o.dress?.(q, { torso, W, D, hb, z: D / 2 }); o.hair?.(head, { hw, hh, hd }); r.scale.setScalar(q.size); return q;
@@ -77,7 +77,7 @@ const puffer = (c) => (q, { torso, W, D, hb }) => { const m = S(c, { roughness: 
 const scarf = (c, d) => (q, { torso, hb, D }) => { const m = cloth(c), n = cloth(d); b(torso, 0.62, 0.16, D + 0.16, 0, hb + 0.03, 0.01, m, 0.07); const s = G(torso, 0.15, hb, D / 2 + 0.08); for (let i = 0; i < 5; i++) b(s, 0.2, 0.115, 0.06, 0, -0.06 - i * 0.105, 0, i % 2 ? n : m, 0.025); };
 // the power in Kenny's arm: light under the skin
 export const vein = { value: 1 };
-const bolt = (skin) => { const mk = (bg, dark) => { const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d"); g.fillStyle = bg; g.fillRect(0, 0, 512, 512); g.lineCap = "round"; const go = (x, y, a, w, n, s) => { for (let i = 0; i < n; i++) { const L = 34 + 26 * rnd(s + i), X = x + Math.cos(a) * L, Y = y + Math.sin(a) * L; for (const [k, col] of dark ? [[2.6, "rgba(60,20,20,.35)"], [1, "#0b3a52"]] : [[5, "rgba(0,60,120,.35)"], [2.4, "rgba(0,150,230,.7)"], [1, "#9ff4ff"]]) { g.strokeStyle = col; g.lineWidth = w * k; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); } if (w > 3 && rnd(s * 3 + i) > 0.52) go(X, Y, a + (rnd(s + i * 7) > 0.5 ? 0.9 : -0.9), w * 0.62, 4, s * 1.7 + i); x = X; y = Y; a += (rnd(s * 2 + i) - 0.5) * 1.3; } }; go(120, 512, -1.4, 9, 12, 3); go(330, 512, -1.7, 11, 13, 8); go(460, 420, -2.2, 6, 8, 15); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }; return new T.MeshPhysicalMaterial({ map: mk("#" + new T.Color(skin).getHexString(), 1), emissive: 0xffffff, emissiveMap: mk("#000", 0), emissiveIntensity: 3, roughness: 0.42, clearcoat: 0.3 }); };
+const bolt = (skin) => { const mk = (bg, dark) => { const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d"); g.fillStyle = bg; g.fillRect(0, 0, 512, 512); g.lineCap = "round"; const go = (x, y, a, w, n, s) => { for (let i = 0; i < n; i++) { const L = 34 + 26 * rnd(s + i), X = x + Math.cos(a) * L, Y = y + Math.sin(a) * L; for (const [k, col] of dark ? [[2.6, "rgba(60,20,20,.35)"], [1, "#0b3a52"]] : [[5, "rgba(0,60,120,.35)"], [2.4, "rgba(0,150,230,.7)"], [1, "#9ff4ff"]]) { g.strokeStyle = col; g.lineWidth = w * k; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); } if (w > 3 && rnd(s * 3 + i) > 0.52) go(X, Y, a + (rnd(s + i * 7) > 0.5 ? 0.9 : -0.9), w * 0.62, 4, s * 1.7 + i); x = X; y = Y; a += (rnd(s * 2 + i) - 0.5) * 1.3; } }; go(120, 512, -1.4, 9, 12, 3); go(330, 512, -1.7, 11, 13, 8); go(460, 420, -2.2, 6, 8, 15); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }; return new T.MeshStandardMaterial({ map: mk("#" + new T.Color(skin).getHexString(), 1), emissive: 0xffffff, emissiveMap: mk("#000", 0), emissiveIntensity: 3, roughness: 0.42 }); };
 const SE = window.SEASON || "christmas", COLD = ["christmas", "winter"].includes(SE), XMAS = SE == "christmas";
 const K = 0xe2ab7e, armK = bolt(K);
 export const CAST = {

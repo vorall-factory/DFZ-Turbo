@@ -49,7 +49,7 @@ export const SHOTS = S.shots.map((s, i) => {
   return { ...s, from: own ? from : f(from), look: own ? look : f(look), fov, side: m, deep: deep(s), mood: s.feel || (s.time == "night" && v.mood == "fun" ? "night" : v.mood), y: { close: 1610, poster: 1610, street: 1560, crowd: 1550, thing: 1580, door: 1560, sleep: 1560, sign: 1560, tiny: 1560, run: 1500, car: 1540 }[s.view] || 1420,
     sfx: [...(v.sfx || []), ...(s.fx && FX[s.fx] ? [FX[s.fx]] : []), ...does.flatMap((d) => ({ cheer: [["cheers", 0, 0.6]], power: s.view == "power" ? [] : [["magic", 0.1]], cold: [["breath", 0.1]] })[d] || []), ...(s.sfx ? s.sfx.split(",").map((q) => [q.split("@")[0], +(q.split("@")[1] || 0.1)]) : [])] };
 });
-let here = null;
+w.reflect(sc); let here = null;
 export function pose(s, t, u, e, d) {
   const v = s.view, time = s.time || "day", in_ = s.place == "home" || s.place == "school", low = s.place == "home" ? 3.2 : s.place == "school" ? 3.2 : 99, who = (s.who || []).map((q) => { const [n, a, f] = q.split(":"); return { n, a: a || "stand", f: f || { cheer: "happy", run: "scream", panic: "scream", power: "cool", powers: "power", fall: "scream", shrug: "calm", cold: "cold", hands: "shock", talk: "calm" }[a] || "calm" }; });
   const pl = w.PLACE[s.place], ox = pl?.x || 0, oz = pl?.z || 0; let shake = 0, near = 0.1, move = 0, list = []; const zz = v == "sky" ? 0 : 0;

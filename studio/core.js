@@ -37,7 +37,7 @@ export const cv = (w, h, f) => {
   f(c.getContext("2d"), w, h);
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
-  t.anisotropy = 8;
+  t.anisotropy = 1;
   return t;
 };
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
