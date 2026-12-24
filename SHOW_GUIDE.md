@@ -7,3 +7,4 @@
 - The same narrator as our other channels.
 - The thumbnail is the weirdest character on the screen, one big face, no words.
 - Silly is enough: "these are silly videos, as long as there is something to watch it's fine".
+- Long videos (3 a week: Mon, Wed, Fri) are 8 to 10 minutes of finished Shorts put together, all different stories. Nothing new is drawn for them. (Jimmy, Dec 24, 2026) Made by `engine/long.py`.
