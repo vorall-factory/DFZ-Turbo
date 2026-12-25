@@ -70,7 +70,7 @@ export const SILLY_EYES = {
   // thumbnails: the thing is awake, and it saw you
   evil(g, s) {
     g.shadowColor = "#ff2a1a";
-    g.shadowBlur = 38;
+    g.shadowBlur = 15;
     g.fillStyle = "#ffe23a";
     g.beginPath();
     g.moveTo(-s * 78, -20);

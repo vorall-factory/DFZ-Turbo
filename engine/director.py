@@ -85,7 +85,7 @@ def star(story: dict) -> tuple[str, str]:
             for x in (more.get(w), w, w.removesuffix("s"), w.removesuffix("es")):
                 if x in things:
                     return "thing", x
-                if x in people:
+                if x in people and more:                           # a person only when the title is about him
                     return "who", x
     seen: dict = {}
     if (t := (story.get("thumb") or {}).get("thing")) in things:
@@ -95,7 +95,7 @@ def star(story: dict) -> tuple[str, str]:
             seen["thing", q["thing"]] = seen.get(("thing", q["thing"]), 0) + (3 if q.get("view") == "huge" else 2 if q.get("tface") else 1)
         for w in q.get("who") or []:
             if (n := str(w).split(":")[0]) in people:
-                seen["who", n] = seen.get(("who", n), 0) + 0.2
+                seen["who", n] = seen.get(("who", n), 0) + 0.02
     return max(seen, key=seen.get) if seen else ("who", "frank")
 
 
