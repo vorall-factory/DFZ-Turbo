@@ -18,7 +18,7 @@ SHOW = """YOU WRITE FOR "KENNY": crazy, silly stories on YouTube Shorts, told by
 STYLE = """HOW IT SOUNDS:
 - Very short sentences. Simple words. Every sentence is something we can SEE. Always the same tense.
 - The first line starts with exactly "In this world," and says the crazy thing.
-- Every line leads to the next: because, so, but, then. One problem from start to end.
+- Every line leads to the next (but hardly ever write the word because). One problem from start to end.
 - The jokes are dry and exact: numbers, small stupid details ("He ate Frank's car. He ate Frank's other car.").
 - Something from the beginning comes back at the end, and then the last line gives one more turn, funny or a little scary, that makes people watch again.
 - No lesson, no moral, no "little did they know", no "but that's not all", no "suddenly".
@@ -54,6 +54,10 @@ def problems(lines: list[str], goal: int) -> list[str]:
         bad.append(f"it is too long: {count(lines)} words, it needs {goal}")
     if long := [x for x in lines if len(x.split()) > 32]:
         bad.append(f"these lines are too long to say in one breath: {long[:3]}")
+    if re.search(r"\bstep (one|two|three|four|five|six|seven|eight|\d)", " ".join(lines).lower()):
+        bad.append("it talks about the steps of the plan")
+    if len(lines) > 12 and sum("because" in x.lower() for x in lines) > len(lines) * 0.25:
+        bad.append('almost every sentence says "because": show what happens instead')
     if len(set(lines)) < len(lines):
         bad.append("a line is said twice")
     text = " ".join(lines).lower()
