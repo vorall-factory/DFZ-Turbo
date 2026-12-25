@@ -173,6 +173,26 @@ def thumbnail(memory: Memory, day: str, place: int) -> None:
         print(f"[bot] {day} {place:02d}: YouTube did not take the thumbnail ({str(e)[:200]})")
 
 
+def new_thumbs(since: str) -> int:
+    """Draws the thumbnails again of all the videos from this day on, and puts them on YouTube."""
+    from . import story as film_story
+    memory = Memory()
+    for name in sorted(n for n in memory.names if re.fullmatch(r"done_\d{6}_\d\d\.json", n) and n[5:11] >= since):
+        day, place = name[5:11], int(name[12:14])
+        story, picture = memory.read(f"story_{day}_{place:02d}.json"), out(f"{day}_{place}_thumb.jpg")
+        if not story:
+            continue
+        film_story.thumb(story, {"SEASON": story.get("look") or "winter"}, f"{day}_{place}")
+        if not os.path.exists(picture):
+            continue
+        memory.drive.upload_file(memory.folder, picture, f"thumb_{day}_{place:02d}.jpg", "image/jpeg")
+        memory.names.add(f"thumb_{day}_{place:02d}.jpg")
+        memory.write(name, {k: v for k, v in memory.read(name).items() if k not in ("thumb", "thumb_tries")})
+        print(f"[bot] {day} {place:02d} \"{story['title']}\"")
+        thumbnail(memory, day, place)
+    return 0
+
+
 def tidy(memory: Memory) -> None:
     """Drive stays small, and a finished Short is never forgotten: one that waited for room on YouTube until its time was over goes out late."""
     days = {code(now().date() - dt.timedelta(days=k)) for k in range(-3, 12)}
@@ -351,5 +371,5 @@ def watch() -> int:
 
 if __name__ == "__main__":
     what, *more = sys.argv[1:]
-    raise SystemExit({"plan": plan, "watch": watch, "fetch": lambda: fetch(more[0], int(more[1])), "finish": lambda: finish(more[0], int(more[1])),
+    raise SystemExit({"plan": plan, "watch": watch, "thumbs": lambda: new_thumbs(more[0]), "fetch": lambda: fetch(more[0], int(more[1])), "finish": lambda: finish(more[0], int(more[1])),
                       "sample": lambda: sample(int(more[0]), int(more[1]))}[what]())

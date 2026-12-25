@@ -217,3 +217,15 @@ def test_a_title_never_stops_in_the_middle():
     assert writer.title("Kenny Made the Countdown Stop at Midnight ⏰") == "Kenny Made the Countdown Stop at Midnight ⏰"
     assert writer.title("Kenny Made the Whole Countdown Stop at Midnight ⏰") == "Kenny Made the Whole Countdown Stop ⏰"
     assert writer.title("What Is It For ⏰") == "What Is It ⏰" and writer.title("The Gravity Is Off ⏰") == "The Gravity Is Off ⏰"
+
+
+def test_the_thumbnail_is_about_its_story():
+    """OWNER RULE: Kenny and the crazy one of this story, never the same for all."""
+    a = lambda title, **k: director.cover({"title": title, "season": "Christmas", "n": 1000, "lines": [], **k})
+    assert a("Kenny Made the Elves Too Big 🧝")["who"][1].startswith("elf") and a("Kenny Made the Reindeer Too Big 🦌")["thing"] == "reindeer"
+    assert a("Kenny Made the Turkey Float Away 🦃")["lay"] == 1 and a("Kenny Made the Countdown Stop ⏰", season="New Year")["thing"] == "clock"
+    assert "santa" not in json.dumps(a("Santa Is Back", season="New Year"))
+    assert len({json.dumps(a("Clock", n=1000 + i)) for i in range(8)}) >= 5
+    for s in stories.STORIES:
+        c = director.cover(s)
+        assert c["who"][0].startswith("kenny") and (c.get("thing") in director.THINGS or c["who"][1].split(":")[0] in director.CAST)

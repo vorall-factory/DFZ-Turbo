@@ -13,7 +13,7 @@ export const FACE = {
   sad: { e: "dot", m: "frown", w: [0.02, 0.3] }, cry: { e: "arc2", m: "wail", w: [0.02, 0.32], tears: 1 }, dead: { e: "flat", m: "line", w: [0, 0] }, dizzy: { e: "spin", m: "wave" }, power: { e: "glow", m: "grit", w: [-0.045, -0.34] }, cool: { e: "glow", m: "side", w: [0, -0.12, 1] }, star: { e: "star", m: "open", w: [0.05, 0] }, cold: { e: "shut2", m: "chat", w: [0.02, 0.25] }, think: { e: "up", m: "side", w: [0.04, 0.1, 1] },
 };
 function face(q, f, t, talk) {
-  const { g, ft, o } = q, F = FACE[f] || FACE.calm, k = `${f}|${talk ? Math.floor(t * 11) : F.e == "spin" || F.m == "chat" || F.tears || F.e == "glow" ? Math.floor(t * 12) : Math.floor(t * 12) % 41 == 0 ? "b" : ""}`; if (q.seen == k) return; q.seen = k;
+  const { g, ft, o } = q, F = FACE[f] || FACE.calm, k = `${f}|${talk ? Math.floor(t * 11) : F.e == "spin" || F.m == "chat" || F.tears || F.e == "glow" ? Math.floor(t * 12) : Math.floor(t * 12) % 41 == 0 && !window.QUIET ? "b" : ""}`; if (q.seen == k) return; q.seen = k;
   const W = 512; g.clearRect(0, 0, W, W); g.lineCap = g.lineJoin = "round"; const ink = "#16110f", X = 104, Y = 214, blink = k.endsWith("b") && ["dot", "big"].includes(F.e);
   g.fillStyle = o.blush || "rgba(232,96,80,.20)"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(256 + s * 168, 300, 42, 24, 0, 0, 7); g.fill(); }
   for (const s of [-1, 1]) {

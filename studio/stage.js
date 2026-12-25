@@ -38,15 +38,16 @@ const deep = (s) => s.place == "street" && ["run", "many", "empty", "crowd"].inc
 const size = (n, s) => s[n] || P[n].size;
 export const SHOTS = S.shots.map((s, i) => {
   s.i = i; s.place = OUT.includes(s.view) && !["huge", "car"].includes(s.view) ? "street" : s.place || "street"; const v = VIEW[s.view] || VIEW.street, m = (i * 5 + (S.seed || 1)) % 2 ? -1 : 1, one = s.who?.[0]?.split(":")[0] || "kenny", q = P[one], k = size(one, s), n = s.who?.length || 1;
-  let { from, look, fov } = v; const f = (p) => (Array.isArray(p[0]) ? p.map(([x, y, z]) => [x * m, y, z]) : [p[0] * m, p[1], p[2]]);
+  let { from, look, fov } = v; const f = (p) => s.view == "poster" ? p : (Array.isArray(p[0]) ? p.map(([x, y, z]) => [x * m, y, z]) : [p[0] * m, p[1], p[2]]);
   if (["close", "poster"].includes(s.view)) { const h = (q.L + q.hb + 0.34) * k, a = s.view == "poster" ? 0.8 : 1; from = [[-0.62 * k, h + 0.12 * k, 3.35 * k * a], [-0.42 * k, h + 0.08 * k, 3.0 * k * a]]; look = [0, h - 0.03 * k, 0]; fov = 38; if (s.view == "poster" && s.thing) { from = [[0.4, 1.15, 4.3], [0.4, 1.15, 4.3]]; look = [0, 0.95, 0]; fov = 42; } }
+  if (s.view == "poster") { const L = s.lay || 0; from = [[-0.5, 0.75, 5.9], [0.35, 0.7, 5.6], [0.5, 0.62, 5.4]][L]; look = [[0, 2.75, 0], [0, 2.6, 0], [0, 2.95, 0]][L]; fov = [54, 52, 56][L]; from = [from, from]; }
   if (s.view == "street") from = from.map(([x, y, z]) => [x, y, z + [0, -1.9, 0, 2.1, 4.2][Math.min(n, 4)]]);
   if (s.view == "thing" && s.thing == "car") { from = [[-2.2, 1.7, 9.4], [-1.6, 1.6, 8.6]]; look = [0, 1.25, -0.8]; fov = 46; }
   if (s.view == "many" && s.tmove == "float") { from = [[-1.4, 1.3, 8.6], [-0.8, 1.3, 7.8]]; look = [[0, 2.6, -4], [0, 4.6, -4]]; fov = 56; }
   if (s.place == "home") { const lim = (p) => [clamp(p[0], -3.6, 3.6), Math.min(p[1], 3.0), p[2]]; from = from.map(lim); if (["float", "power", "many", "up"].includes(s.view)) { look = [0, 1.75, -1.5]; from = [[-1.2, 1.4, 8.2], [-0.7, 1.4, 7.6]]; fov = 44; } if (s.view == "empty") { from = [[1.5, 2.2, 8], [0.8, 1.8, 6.6]]; look = [0, 1.4, -3]; fov = 46; } }
   if (s.place == "school") { const lim = (p) => [clamp(p[0], -1.9, 1.9), Math.min(p[1], 3.0), p[2]]; from = from.map(lim); if (["float", "power", "many", "up"].includes(s.view)) { look = [0, 1.8, -4]; from = [[-0.9, 1.4, 8.4], [-0.5, 1.4, 7.8]]; fov = 44; } if (s.view == "empty") { from = [[0.6, 1.5, 5], [0.2, 1.5, 1]]; look = [0, 1.45, -20]; fov = 56; } }
   const own = ["door", "roof"].includes(s.view), does = (s.who || []).map((a) => a.split(":")[1]);
-  return { ...s, from: own ? from : f(from), look: own ? look : f(look), fov, side: m, deep: deep(s), mood: s.feel || (s.time == "night" && v.mood == "fun" ? "night" : v.mood), y: { close: 1610, poster: 1610, street: 1560, crowd: 1550, thing: 1580, door: 1560, sleep: 1560, sign: 1560, tiny: 1560, run: 1500, car: 1540 }[s.view] || 1420,
+  return { ...s, from: own ? from : f(from), look: own ? look : f(look), fov, side: m, deep: deep(s), roll: s.view == "poster" ? [0.05, -0.07, 0.13][s.lay || 0] : s.roll, mood: s.feel || (s.time == "night" && v.mood == "fun" ? "night" : v.mood), y: { close: 1610, poster: 1610, street: 1560, crowd: 1550, thing: 1580, door: 1560, sleep: 1560, sign: 1560, tiny: 1560, run: 1500, car: 1540 }[s.view] || 1420,
     sfx: [...(v.sfx || []), ...(s.fx && FX[s.fx] ? [FX[s.fx]] : []), ...does.flatMap((d) => ({ cheer: [["cheers", 0, 0.6]], power: s.view == "power" ? [] : [["magic", 0.1]], cold: [["breath", 0.1]] })[d] || []), ...(s.sfx ? s.sfx.split(",").map((q) => [q.split("@")[0], +(q.split("@")[1] || 0.1)]) : [])] };
 });
 w.reflect(sc); let here = null;
@@ -62,10 +63,18 @@ export function pose(s, t, u, e, d) {
   const flying = (n, x, y, z, i, o = {}) => { const q = typeof n == "string" ? P[n] : n, k = typeof n == "string" ? size(n, s) : q.size, h = q.high * k, a = PI * (s.fx == "flip" || i % 2 == 0 ? 1 : 0) + 0.35 * Math.sin(t * 1.3 + i * 2); const Y = Math.min(y, low - 0.3 - h / 2) + 0.12 * Math.sin(t * 1.7 + i); put(n, x + Math.sin(a) * h / 2, Y - Math.cos(a) * h / 2, z, 0.5 * Math.sin(t * 0.8 + i), { rz: a, f: "scream", ...o, a: "fall" }); return Y; };
   const thing = (o) => { if (s.thing == "car") return; if (s.thing && THINGS.includes(s.thing)) list.push({ thing: s.thing, face: s.tface ?? null, move: s.tmove, count: s.count || 1, size: 1, at: [0, 0], ...o }); };
   const row = (l, z0, gap = 1.72) => l.slice(0, 4).forEach((q, i, a) => { const x = (i - (a.length - 1) / 2) * gap; put(q.n, x, 0, z0 - (a.length == 3 && i == 1 ? 0.5 : 0), a.length > 1 ? -Math.sign(x) * 0.34 : 0.1, { turn: a.length > 1 ? -Math.sign(x) * 0.22 : 0 }); });
-  const lifted = who.some((q) => ["power", "powers"].includes(q.a));
+  const lifted = who.some((q) => ["power", "powers"].includes(q.a)) || v == "poster";
 
   if (v == "street") { row(who, 0); thing({ size: s.tsize || 0.9, at: [who.length > 1 ? 0 : 1.15 * s.side, 0.9] }); }
-  if (v == "close" || v == "poster") { if (v == "poster" && s.thing) thing({ size: s.tsize || 2.0, turn: 0.1 * s.side, move: s.tmove || "still" }); else { put(who[0]?.n || "kenny", 0, 0, 0, 0.1 * s.side); if (who[1]) put(who[1].n, -1.7 * s.side, 0, -1.9, 0.35 * s.side); } }
+  if (v == "close") { put(who[0]?.n || "kenny", 0, 0, 0, 0.1 * s.side); if (who[1]) put(who[1].n, -1.7 * s.side, 0, -1.9, 0.35 * s.side); }
+  const over = (z) => { const F = s.from[0], a = Math.atan((s.look[1] - F[1]) / F[2]) + Math.atan(0.52 * Math.tan((s.fov * PI) / 360)); return F[1] + (F[2] - z) * Math.tan(a); };        // how high a face has to be there, so that Kenny never covers it
+  if (v == "poster") {                                           // the thumbnail: Kenny and the crazy one of the story, big, and something happens
+    const L = s.lay || 0, hero = who[1], big = (n, h) => (L == 1 ? h / (P[n].high || 2) : over(h + 0.6) / (P[n].L + P[n].hb + 0.34));
+    const star = (x, y, z, h, ry, o = {}) => (s.thing == "car" ? ((red.visible = true), red.position.set(x, y, z), red.rotation.set(o.rx || 0, ry + 0.5, o.rz || 0), red.scale.setScalar(h / 2.2)) : s.thing ? thing({ size: h, at: [x, z], y, turn: ry, move: "still" }) : hero && put(hero.n, x, y, z, ry, { k: big(hero.n, L == 1 ? h : z), a: hero.a, f: hero.f, rz: o.rz || 0 }));
+    if (L == 0) { star(0.1, 0, -2.9, 5.6, 0.04); put("kenny", 0.15, 0, 1.5, 0.02); }
+    if (L == 1) { star(0.25, 3.0, -0.6, 2.3, -0.12, { rz: 0.14 }); aura(0.25, 4.15, -0.6, 1.5, t, 0); put("kenny", 0.3, 0, 1.0, -0.1); for (let i = 0; i < 3; i++) zap([-0.55, 2.35, 1.4], [-0.35 + 0.5 * i, 2.95, -0.2], t + i * 3, 0.035); }
+    if (L == 2) { star(-0.25, 0, -2.0, 4.7, 0.08, { rx: 0.1 }); put("kenny", 0.3, 0, 1.35, 0.1); }
+  }
   if (v == "power") {
     const k = who.find((q) => ["power", "powers"].includes(q.a)) || who[0] || { n: "kenny" }, rest = who.filter((q) => q != k), top = in_ ? 2.35 : 4.3, r = sm(0.1, Math.min(1.3, d * 0.6), u), kx = in_ && s.thing ? 0.95 : 0.25, tx = in_ ? -0.95 : 0; put(k.n, kx, 0, 0.6, 0.12, { a: k.a == "stand" ? "power" : k.a, f: k.f == "calm" ? "cool" : k.f });
     let i = 0; if (s.thing) { const z = in_ ? -1.6 : -3.4, S1 = s.tsize || (in_ ? 1.1 : 2.3), y = mix(0.1, top - S1 * 0.4, r) + 0.08 * Math.sin(t * 1.9); if (s.thing == "car") { red.visible = true; red.position.set(0, y - 0.3, z - 0.4); red.rotation.set(0.35 * r, 0.42, -0.24 * r + 0.05 * Math.sin(t)); aura(0, y + 0.6, z - 0.4, 2.7, t, i++, 0.55); } else { thing({ size: S1, at: [tx, z], y, move: "still", turn: 0.4 * Math.sin(t * 0.8), count: s.count || 1 }); aura(tx, y + S1 * 0.5, z, S1 * 0.85 * (s.count > 1 ? 1.4 : 1), t, i++); } zap([kx - 0.75, 1.75, 1.7], [tx, y + 0.4, z], t, 0.025); }
@@ -92,6 +101,7 @@ export function pose(s, t, u, e, d) {
   if (s.fx == "shake" || s.fx == "boom") shake = Math.max(shake, 0.9 * (s.fx == "boom" ? Math.max(0, 1 - u) : 1));
   glowArm.emissiveIntensity = lifted ? 4.2 + 1.6 * Math.sin(t * 13) : 1.9; shellM.uniforms.t.value = t; for (let i = ns; i < 60; i++) { ob.scale.setScalar(0); ob.updateMatrix(); sparks.setMatrixAt(i, ob.matrix); } sparks.instanceMatrix.needsUpdate = true;
   showProps(list, t, u, 0, 1, () => 0);
+  if (v == "poster" && s.thing && s.lay != 1) Z.traverse((q) => { const c = q.parent; if (q.name != "face" || !c?.visible || s.thing == "car") return; const w = q.geometry.parameters.width, F = s.from[0]; let k = c.scale.x; for (let i = 0; i < 6; i++) { const z = c.position.z + q.position.z * k; k = Math.min(over(z) / Math.max(q.position.y, 0.1), 6.4, (0.74 * 2 * (F[2] - z) * Math.tan((s.fov * PI) / 360) * 0.5625) / w); } c.scale.setScalar(k); c.position.y = Math.max(0, over(c.position.z + q.position.z * k) - q.position.y * k); });
   const c = s.deep ? (p) => [p[2] + ox, p[1], -p[0] + oz] : (p) => [p[0] + ox, p[1], p[2] + oz], L = (p) => c(Array.isArray(p[0]) ? p[0].map((x, i) => mix(x, p[1][i], e)) : p), F = L(s.from), K = L(s.look), wide = { sky: 24, huge: 26, up: 18, empty: 24, many: 15, float: 13, run: 15, roof: 11, tiny: 1.2, close: 5, poster: 5 }[v] || 10;
   w.light(v == "tiny" ? ox : (F[0] + 2 * K[0]) / 3, v == "tiny" ? oz : (F[2] + 2 * K[2]) / 3 - (v == "huge" ? 0 : 1), wide, time, in_); const B = pl?.bulb; if (B) w.bulb.position.set(ox + B[0], B[1], oz + B[2]); else w.bulb.position.set(F[0] * 0.6 + K[0] * 0.4 + 1.2, Math.max(3.4, F[1] + 1.6), F[2] * 0.6 + K[2] * 0.4);
   if (s.place == "home") pl.fire.forEach((f, i) => f.scale.set(1, 0.8 + 0.4 * Math.sin(t * 11 + i * 2) * Math.sin(t * 7 + i), 1));

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 
+from . import season
 from .show import path
 
 _read = lambda f: open(path("studio", f), encoding="utf-8").read()
@@ -69,14 +70,45 @@ def shot(asked: dict, story: dict, line: int) -> dict:
     return s
 
 
-def weirdest(story: dict) -> dict:
-    """OWNER RULE: the thumbnail is the weirdest character on the screen: a thing with a face before any normal person."""
+ALSO = {"elves": "elf", "tree": "xmastree", "present": "gift", "ornaments": "ornament", "sweets": "chocolate", "midnight": "clock", "countdown": "clock", "time": "clock", "minute": "clock", "hour": "clock",
+        "confetti": "balloon", "wish": "crown", "party": "cake", "fireworks": "balloon", "calendar": "book", "resolution": "homework", "resolutions": "homework", "snow": "snowman", "ice": "snowman", "frozen": "snowman",
+        "froze": "snowman", "brother": "tim", "neighbor": "frank", "grandma": "granny", "ham": "turkey", "sleigh": "sleigh", "gingerbread": "gingerbread", "ball": "ornament", "sky": "moon", "lights": "ornament"}
+
+
+def star(story: dict) -> tuple[str, str]:
+    """The crazy one of this story: ("thing", its name) or ("who", his name). First what the title is about, then what is seen most."""
     shots = [q for l in story.get("lines") or [] for q in l.get("shots") or [] if isinstance(q, dict)]
-    faces = [q for q in shots if q.get("thing") in THINGS and q.get("tface")]
-    if faces:
-        best = max({q["thing"] for q in faces}, key=lambda n: sum((q["thing"] == n) * (3 if q["view"] == "huge" else 1) for q in faces))
-        return {"view": "poster", "thing": best, "tface": next((q["tface"] for q in faces if q["thing"] == best and q["tface"] in ("huge", "dizzy", "evil", "star")), "dizzy")}
-    return {"view": "poster", "who": ["santa:hands:dizzy" if any("santa" in str(q.get("who")) for q in shots) else "frank:hands:dizzy"]}
+    over = set() if story.get("season", "Christmas") == "Christmas" else season.ONLY_CHRISTMAS | {"ornament", "sleigh", "candycane"}
+    things, people = [t for t in THINGS if t not in over and t not in ("bed", "button")], [c for c in CAST if c != "kenny" and c not in over]
+    for text, more in ((story.get("title", ""), ALSO), (story.get("idea", ""), {})):
+        for w in re.findall(r"[a-z]+", text.lower()):
+            for x in (more.get(w), w, w.removesuffix("s"), w.removesuffix("es")):
+                if x in things:
+                    return "thing", x
+                if x in people:
+                    return "who", x
+    seen: dict = {}
+    if (t := (story.get("thumb") or {}).get("thing")) in things:
+        seen["thing", t] = 3
+    for q in shots:
+        if q.get("thing") in things:
+            seen["thing", q["thing"]] = seen.get(("thing", q["thing"]), 0) + (3 if q.get("view") == "huge" else 2 if q.get("tface") else 1)
+        for w in q.get("who") or []:
+            if (n := str(w).split(":")[0]) in people:
+                seen["who", n] = seen.get(("who", n), 0) + 0.2
+    return max(seen, key=seen.get) if seen else ("who", "frank")
+
+
+def cover(story: dict) -> dict:
+    """OWNER RULE: the thumbnail is Kenny with his glowing arm and the crazy one of this story, very big. No words. Never the same picture twice in a row."""
+    kind, name = star(story)
+    n = int(story.get("n") or 0)
+    lay = 1 if name == "car" or re.search(r"float|fly|flies|flew|lift|gravity|air|up\b", story.get("title", "").lower()) else (0, 2)[n % 2]
+    kenny = ("kenny:hands:scream", "kenny:up:power", "kenny:run:scream")[lay]
+    shot = {"on": 0, "view": "poster", "place": "street", "lay": lay, "time": ("night", "day", "night", "morning")[(n // 2) % 4], "who": [kenny]}
+    if kind == "thing":
+        return shot | {"thing": name, "tface": "huge" if lay == 1 else "evil"}
+    return shot | {"who": [kenny, f"{name}:fall:scream" if lay == 1 else f"{name}:hands:power"]}
 
 
 def build(story: dict, lines: list[dict]) -> dict:

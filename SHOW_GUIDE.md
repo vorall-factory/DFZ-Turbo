@@ -6,6 +6,6 @@
 - Kenny's look is approved ("perfect i love it"): spiky black hair with a glowing blue streak, black hoodie with a lightning bolt, one bigger arm with blue energy under the skin.
 - All characters are our own designs. No Roblox or other company's names, characters or logos, and no copied stories.
 - The same narrator as our other channels.
-- The thumbnail is the weirdest character on the screen, one big face, no words.
+- The thumbnail shows Kenny with his glowing arm and the crazy one of that story, giant, behind him or in his power. It looks like something is happening. No words, and never the same picture for different stories. (Jimmy, Dec 25, 2026)
 - Silly is enough: "these are silly videos, as long as there is something to watch it's fine".
 - Long videos (3 a week: Mon, Wed, Fri) are finished Shorts put together, all different stories; nothing new is drawn. 8 to 10 minutes, give or take. The title always STARTS with "In This World" or "In This Town", and has a number (#1, #2 ...), never the name of a game. The thumbnail is four slanted pictures, no words about the stories on them. (Jimmy, Dec 25, 2026)

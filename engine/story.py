@@ -75,17 +75,26 @@ def main() -> None:
 
 
 def thumb(story: dict, give: dict, tag: str) -> None:
-    """OWNER RULE: the thumbnail is the weirdest character on the screen in this story. One big face, no words."""
+    """OWNER RULE: Kenny and the crazy one of this story, very big, no words (see director.cover)."""
     try:
-        one = director.shot(story.get("thumb") or director.weirdest(story), story | {"cast": story.get("cast") or {}}, 0) | {"view": "poster"}
-        one["time"] = "day"
+        one = director.cover(story)
         line = [{"who": "teller", "text": "x", "start": 0.2, "end": 2.6, "words": [["x", 0.2]]}]
         with film.camera("auto", line, "short", {"LENGTH": 3, "QUIET": 1, "SEASON": give["SEASON"], "STORY": {"cast": story.get("cast") or {}, "seed": story.get("n", 1), "shots": [one]}}) as shoot:
             with open(out(f"{tag}_thumb.jpg"), "wb") as f:
-                f.write(shoot(1.7))
-        print(f"[story] thumbnail: {one.get('thing') or one['who']}", flush=True)
+                f.write(bright(shoot(1.7)))
+        print(f"[story] thumbnail: {one.get('thing') or one['who'][-1]}", flush=True)
     except Exception as e:                                      # a thumbnail never stops the video
         print(f"[story] no thumbnail this time: {str(e)[:300]}", flush=True)
+
+
+def bright(jpeg: bytes) -> bytes:
+    """A little more light and color: it is seen very small on a phone."""
+    from PIL import Image, ImageEnhance
+    im, to = Image.open(io.BytesIO(jpeg)).convert("RGB"), io.BytesIO()
+    for how, k in ((ImageEnhance.Brightness, 1.1), (ImageEnhance.Contrast, 1.06), (ImageEnhance.Color, 1.18)):
+        im = how(im).enhance(k)
+    im.save(to, "JPEG", quality=92)
+    return to.getvalue()
 
 
 def sheet(shoot, cuts, tag, across=8) -> None:
