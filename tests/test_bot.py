@@ -158,10 +158,16 @@ def test_its_own_story_from_start_to_end(monkeypatch):
     assert one["title"] == "A Rule 🎄" and one["thumb"]["who"] == ["maya:up:scream"] and one["lines"][3]["shots"][1]["word"] == "house"
 
 
-def test_the_stories_follow_the_season():
-    """OWNER RULE: always the season we are in."""
-    name = lambda *d: season.of(dt.date(*d))["name"]
-    assert [name(2026, 12, 25), name(2026, 12, 26), name(2027, 1, 20), name(2027, 3, 28), name(2027, 7, 4), name(2027, 10, 31), name(2027, 11, 25)] == ["Christmas", "New Year", "winter", "Easter", "the Fourth of July", "Halloween", "Thanksgiving"]
+def test_the_stories_follow_the_holidays():
+    """OWNER RULE: the big holidays, never the season. Between them: regular days."""
+    of = lambda *d: season.of(dt.date(*d))
+    want = {(2026, 12, 25): "Christmas", (2026, 12, 26): "New Year", (2027, 1, 3): "New Year", (2027, 1, 4): season.REGULAR, (2027, 2, 14): "Valentine's Day", (2027, 2, 20): season.REGULAR, (2027, 3, 28): "Easter",
+            (2027, 5, 9): season.REGULAR, (2027, 7, 4): "the Fourth of July", (2027, 8, 20): season.REGULAR, (2027, 10, 31): "Halloween", (2027, 11, 1): season.REGULAR, (2027, 11, 25): "Thanksgiving", (2027, 11, 26): season.REGULAR}
+    assert {d: of(*d)["name"] for d in want} == want
+    assert [of(2027, m, 20)["look"] for m in (2, 4, 7, 9)] == ["winter", "spring", "summer", "fall"], "the season is only the scene"
+    regular = of(2027, 2, 20)
+    assert season.fresh(regular, 1)["about"] != season.fresh(regular, 2)["about"] and season.fresh(of(2027, 7, 4), 1) == of(2027, 7, 4)
+    assert any("Halloween" in b or "halloween" in b for b in writer.problems(["In this world, it is Halloween. Kenny."], 6, regular))
     for i in range(800):
         assert season.of(dt.date(2026, 12, 1) + dt.timedelta(days=i))["look"] in season.LOOKS
     names = {season.of(dt.date(2027, 1, 1) + dt.timedelta(days=i))["name"] for i in range(365)}
@@ -202,7 +208,7 @@ def test_christmas_is_over_on_december_26(monkeypatch):
     now_ = season.of(dt.date(2026, 12, 26))
     assert now_["name"] == "New Year" and now_["look"] == "winter"
     goal = writer.count(said + ["Santa is here."])
-    assert any("Christmas is over" in b for b in writer.problems(said + ["Santa is here."], goal, now_)) and not writer.problems(said + ["Santa is here."], goal, season.of(dt.date(2026, 12, 25)))
+    assert any("not that holiday" in b for b in writer.problems(said + ["Santa is here."], goal, now_)) and not writer.problems(said + ["Santa is here."], goal, season.of(dt.date(2026, 12, 25)))
     assert not writer.problems(said + ["He does it himself."], goal, now_)
     monkeypatch.setattr(writer.gemini, "ask", lambda prompt, *a, **k: {"shots": ["street santa:talk elf:cry ; thing kenny:cry thing=reindeer"] * 49, "thumb": "santa:hands:dizzy"} if "THE STUDIO CAN SHOW" in prompt else {"title": "A Rule 🎆", "idea": "x", "lines": said})
     monkeypatch.setattr(writer.gemini, "last_was_lite", lambda: False)

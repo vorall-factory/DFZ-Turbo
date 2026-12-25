@@ -14,7 +14,7 @@ SHOW = """YOU WRITE FOR "KENNY": crazy, silly stories on YouTube Shorts, told by
 - KENNY is the only one with superpowers. One of his arms is bigger and glows blue. He can turn off gravity, lift anything, freeze things, flip a house, make things big or small, and every story he does one thing with it that seemed like a good idea.
 - He means well. It always goes wrong, bigger and bigger, for the whole town. Then a small, simple, human thing fixes it, not the power.
 - The others: Maya (his clever friend, always right), Tim (his little brother, sweet and dangerous), Frank (the grumpy neighbor who loses everything), Mom, Dad, Granny (fearless), the mayor (vain), the cop, the teacher.
-- EVERY STORY IS ABOUT THE SEASON WE ARE IN. It could only happen right now."""
+- Around a big holiday the stories are about that holiday. On all other days they are regular silly stories in his town, never about a season."""
 STYLE = """HOW IT SOUNDS:
 - Very short sentences. Simple words. Every sentence is something we can SEE. Always the same tense.
 - The first line starts with exactly "In this world," and says the crazy thing.
@@ -65,8 +65,8 @@ def problems(lines: list[str], goal: int, now: dict | None = None) -> list[str]:
     for w in ("roblox", "blood", "gun", "kill", "drug", "suddenly", "little did"):
         if re.search(rf"\b{w}", text):
             bad.append(f'the word "{w}" is not allowed')
-    if now and now["name"] != "Christmas" and (m := re.search(season.CHRISTMAS_WORDS, text)):        # OWNER RULE: Christmas is over
-        bad.append(f'the word "{m[1]}" is not allowed: Christmas is over, it is {now["name"]}')
+    if now and (m := re.search(season.others(now["name"]), text)):        # OWNER RULE: only the holiday that is around
+        bad.append(f'the word "{m[0]}" is not allowed: it is {now["name"]}, not that holiday')
     flat = lambda x: re.sub(r"[^a-z' ]", "", x.lower()).split()
     mine, w = " " + " ".join(flat(" ".join(l["say"] for s in stories.STORIES for l in s["lines"]))) + " ", flat(text)
     if same := {" ".join(w[i:i + 7]) for i in range(len(w) - 6) if f" {' '.join(w[i:i + 7])} " in mine}:
@@ -88,7 +88,7 @@ def in_steps(seconds: int, done: list[str], seed: int, goal: int, now: dict) -> 
 {STYLE}
 
 {NEVER_COPY} These were already told, stay far away from them: {json.dumps(done[-80:] + [s["title"] for s in stories.STORIES], ensure_ascii=False)}
-THE SEASON RIGHT NOW: {now["name"]}. The story is about this and only this: {now["about"]}. Pick one of these things and make it crazy. Never mention another season or holiday.
+WHAT IT IS ABOUT, and only this: {now["about"]}. Pick one of these things and make it crazy. Never mention {"any holiday" if now["name"] == season.REGULAR else "another holiday"}, and no season.
 Invent one new thing that Kenny does, and plan the story in exactly {n} steps. Every step is one thing we SEE happen, and it happens BECAUSE of the step before. Everything follows from the one thing Kenny did, nothing else strange comes in.
 1 = the crazy thing, we see it. 2-4 = why Kenny did it, he only wanted to help. Then it goes wrong, one funny exact detail each time, bigger and bigger, until the whole town is in it.
 Then somebody finds the way out, with something small we saw in step 1 to 4. {n} = the last turn, one single picture.
@@ -141,7 +141,7 @@ THIS IS THE LEVEL WE WANT, our own best stories:
 {examples(seed, 3)}
 
 {NEVER_COPY}
-THE SEASON RIGHT NOW: {now["name"]}. The story is about this and only this: {now["about"]}. Pick one of these things and make it crazy. Never mention another season or holiday.
+WHAT IT IS ABOUT, and only this: {now["about"]}. Pick one of these things and make it crazy. Never mention {"any holiday" if now["name"] == season.REGULAR else "another holiday"}, and no season.
 Invent something Kenny does that nobody has ever thought of. These were already told, stay far away from them: {json.dumps(done[-120:] + [s["title"] for s in stories.STORIES], ensure_ascii=False)}
 
 LENGTH: about {goal} words in {many - 4} to {many + 6} lines. A line is what is said over one or two pictures: 3 to 24 words.
@@ -154,7 +154,7 @@ Return JSON: {{"title": "3 to 7 plain words that say the crazy thing, and one em
             light = True
             out = in_steps(seconds, done, seed, goal, now)
         lines = [x for x in (_clean(q.get("say") if isinstance(q, dict) else q) for q in out["lines"]) if x]
-        bad = problems(lines, goal, now) + (['the title is about Christmas: this is not allowed, Christmas is over'] if now["name"] != "Christmas" and re.search(season.CHRISTMAS_WORDS, f"{out.get('title')} {out.get('idea')}".lower()) else [])
+        bad = problems(lines, goal, now) + (['the title is about another holiday: this is not allowed'] if re.search(season.others(now["name"]), f"{out.get('title')} {out.get('idea')}".lower()) else [])
         if best is None or (len(bad), -count(lines)) < (len(best), -count(found["lines"])):
             best, found = bad, out | {"lines": lines}
         if not bad:
@@ -192,7 +192,7 @@ THIS IS HOW ANOTHER FILM WAS DONE (what is said | first picture ; second picture
 {chr(10).join(rows)}
 
 RULES:
-- The picture shows exactly what the line says at that moment. If the line names somebody, he is in it. Take the thing that is closest to the words, never a random one. The season right now is {now['name']}.
+- The picture shows exactly what the line says at that moment. If the line names somebody, he is in it. Take the thing that is closest to the words, never a random one. It is {now['name']}.
 - One or two pictures for a line. Never the same view twice in a row. Big, close, from below, crowded, empty: always different.
 - The first picture is the strongest one. The last picture stays in your head.
 Return JSON: {{"thumb": "the WEIRDEST character on the screen in this story, one big face: thing=... tface=... (a thing with a face){"" if over else ", or santa:hands:dizzy"}. Not a normal person", "shots": ["the pictures of line 1", "the pictures of line 2", ... exactly {len(lines)} of them]}}"""
@@ -236,5 +236,6 @@ def whole(plain: str) -> str:
 
 def write(seconds: int, done: list[str], seed: int, now: dict) -> dict:
     """One finished story. RuntimeError when Gemini has no room or the result is not good enough: the next run tries again."""
+    now = season.fresh(now, seed)
     text = words(seconds, done, seed, now)
     return pictures({"title": title(text.get("title")), "idea": _clean(text.get("idea")), "lines": text["lines"], "seconds": seconds}, now)

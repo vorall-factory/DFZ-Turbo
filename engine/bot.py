@@ -87,7 +87,7 @@ def working() -> list[str]:
 
 def write_story(memory: Memory, day: str, place: int, seconds: int) -> None:
     """The next story of the list, or one of its own after the list."""
-    told, now_ = memory.read("told.json") or [], season.of(dt.datetime.strptime(day, "%y%m%d").date())       # OWNER RULE: about the season of its day
+    told, now_ = memory.read("told.json") or [], season.of(dt.datetime.strptime(day, "%y%m%d").date())       # OWNER RULE: about the holiday that is around, or a regular day
     k = stories.next_one([t["story"] for t in told], seconds, now_["name"])
     story = stories.number(k) or writer.write(seconds, [f"{t['title']}: {t.get('idea', '')}" for t in told], len(told), now_)
     story = story | {"n": k or 1000 + len(told), "look": now_["look"], "season": now_["name"]}
@@ -272,7 +272,7 @@ def plan() -> int:
         tries = memory.read("attempts.json") or {}
         name = f"{day}_{place:02d}"
         if story.get("season") and story["season"] != season.of(dt.datetime.strptime(day, "%y%m%d").date())["name"] and at - now() > dt.timedelta(minutes=75):
-            try:                                                   # written for another season and not made yet: a new story
+            try:                                                   # written for another holiday and not made yet: a new story
                 write_story(memory, day, place, seconds)
             except RuntimeError as e:
                 print(f"[bot] {name}: {e}")

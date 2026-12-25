@@ -78,7 +78,7 @@ ALSO = {"elves": "elf", "tree": "xmastree", "present": "gift", "ornaments": "orn
 def star(story: dict) -> tuple[str, str]:
     """The crazy one of this story: ("thing", its name) or ("who", his name). First what the title is about, then what is seen most."""
     shots = [q for l in story.get("lines") or [] for q in l.get("shots") or [] if isinstance(q, dict)]
-    over = set() if story.get("season", "Christmas") == "Christmas" else season.ONLY_CHRISTMAS | {"ornament", "sleigh", "candycane"}
+    over = set() if story.get("season", "Christmas") == "Christmas" else season.ONLY_CHRISTMAS | {"ornament", "sleigh", "candycane", "easteregg"} - ({"easteregg"} if story.get("season") == "Easter" else set())
     things, people = [t for t in THINGS if t not in over and t not in ("bed", "button")], [c for c in CAST if c != "kenny" and c not in over]
     for text, more in ((story.get("title", ""), ALSO), (story.get("idea", ""), {})):
         for w in re.findall(r"[a-z]+", text.lower()):
