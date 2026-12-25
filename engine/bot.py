@@ -142,6 +142,21 @@ def move(memory: Memory, file: str, at: dt.datetime) -> None:
         print(f"[bot] moved: \"{done['title']}\" now goes public {at:%a %b %d %I:%M %p}")
 
 
+def name_it(memory: Memory, file: str, at: dt.datetime) -> None:
+    """A title that stops in the middle is repaired while the Short is not public yet."""
+    done = memory.read(file) or {}
+    *words, emoji = str(done.get("title", "")).split() or [""]
+    better = f"{writer.whole(' '.join(words))} {emoji}"
+    if len(words) < 4 or emoji.isascii() or better == done["title"] or at <= now():
+        return
+    try:
+        google_io.YouTube("YT_REFRESH_TOKEN").rename(done["video"], better)
+        memory.write(file, done | {"title": better})
+        print(f"[bot] it is called now: {better}")
+    except Exception as e:                                          # a title never stops the channel
+        print(f"[bot] the title did not change: {type(e).__name__}: {str(e)[:150]}")
+
+
 def thumbnail(memory: Memory, day: str, place: int) -> None:
     """Its thumbnail goes on, as soon as YouTube is ready for it."""
     file, picture = f"done_{day}_{place:02d}.json", f"thumb_{day}_{place:02d}.jpg"
@@ -208,6 +223,7 @@ def plan() -> int:
         if f"done_{day}_{place:02d}.json" in memory.names:
             move(memory, f"done_{day}_{place:02d}.json", at)
             thumbnail(memory, day, place)
+            name_it(memory, f"done_{day}_{place:02d}.json", at)
             continue
         if any(b.endswith(f" {day} {place}") for b in busy):       # GitHub calls it "Short 261225 6"
             continue

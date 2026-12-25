@@ -211,3 +211,9 @@ def test_christmas_is_over_on_december_26(monkeypatch):
     FILES["story_261225_01.json"] = json.dumps({"title": "Old", "season": "summer", "seconds": 95})
     bot.plan()
     assert json.loads(FILES["story_261225_01.json"])["season"] == "Christmas", "a story of another season that is not made yet is written again"
+
+
+def test_a_title_never_stops_in_the_middle():
+    assert writer.title("Kenny Made the Countdown Stop at Midnight ⏰") == "Kenny Made the Countdown Stop at Midnight ⏰"
+    assert writer.title("Kenny Made the Whole Countdown Stop at Midnight ⏰") == "Kenny Made the Whole Countdown Stop ⏰"
+    assert writer.title("What Is It For ⏰") == "What Is It ⏰" and writer.title("The Gravity Is Off ⏰") == "The Gravity Is Off ⏰"
