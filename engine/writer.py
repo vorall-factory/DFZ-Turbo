@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import re
 
-from . import director, gemini, stories
+from . import director, gemini, season, stories
 
 BEST = "gemini-flash-latest"
 WORDS_A_SECOND = 3.25                # measured on the first videos, pauses included
@@ -45,7 +45,7 @@ def count(lines: list[str]) -> int:
     return sum(len(x.split()) for x in lines)
 
 
-def problems(lines: list[str], goal: int) -> list[str]:
+def problems(lines: list[str], goal: int, now: dict | None = None) -> list[str]:
     bad = []
     if not lines or not lines[0].startswith("In this world"):
         bad.append('the first line does not start with "In this world,"')
@@ -65,6 +65,8 @@ def problems(lines: list[str], goal: int) -> list[str]:
     for w in ("roblox", "blood", "gun", "kill", "drug", "suddenly", "little did"):
         if re.search(rf"\b{w}", text):
             bad.append(f'the word "{w}" is not allowed')
+    if now and now["name"] != "Christmas" and (m := re.search(season.CHRISTMAS_WORDS, text)):        # OWNER RULE: Christmas is over
+        bad.append(f'the word "{m[1]}" is not allowed: Christmas is over, it is {now["name"]}')
     flat = lambda x: re.sub(r"[^a-z' ]", "", x.lower()).split()
     mine, w = " " + " ".join(flat(" ".join(l["say"] for s in stories.STORIES for l in s["lines"]))) + " ", flat(text)
     if same := {" ".join(w[i:i + 7]) for i in range(len(w) - 6) if f" {' '.join(w[i:i + 7])} " in mine}:
@@ -152,7 +154,7 @@ Return JSON: {{"title": "3 to 7 plain words that say the crazy thing, and one em
             light = True
             out = in_steps(seconds, done, seed, goal, now)
         lines = [x for x in (_clean(q.get("say") if isinstance(q, dict) else q) for q in out["lines"]) if x]
-        bad = problems(lines, goal)
+        bad = problems(lines, goal, now) + (['the title is about Christmas: this is not allowed, Christmas is over'] if now["name"] != "Christmas" and re.search(season.CHRISTMAS_WORDS, f"{out.get('title')} {out.get('idea')}".lower()) else [])
         if best is None or (len(bad), -count(lines)) < (len(best), -count(found["lines"])):
             best, found = bad, out | {"lines": lines}
         if not bad:
@@ -173,15 +175,16 @@ def pictures(story: dict, now: dict) -> dict:
     """What we see while each line is said, in the same short writing as in scripts/."""
     lines, example = story["lines"], next(s for s in stories.STORIES if s["lines"])
     rows = [x for x in open(stories.path("scripts", example["file"] + ".txt"), encoding="utf-8").read().split("\n") if " | " in x]
+    over = set() if now["name"] == "Christmas" else season.ONLY_CHRISTMAS
     prompt = f"""You choose the pictures for a fast animated film. The words are finished:
 {chr(10).join(f'{i + 1}. {x}' for i, x in enumerate(lines))}
 
 THE STUDIO CAN SHOW ONLY THIS.
 VIEWS: {VIEWS}
-PEOPLE: {', '.join(director.CAST)}, and x1 to x9 for anybody else. Write name:does:face.
+PEOPLE: {', '.join(x for x in director.CAST if x not in over)}, and x1 to x9 for anybody else. Write name:does:face.
 DOES: {', '.join(director.DOES)}
 FACES: {', '.join(director.FACES)}
-thing= one of {', '.join(director.THINGS)}. It can have a face (tface= calm, happy, star, flat, huge, dizzy, evil, dot, shut) and move (tmove= {', '.join(director.MOVES)}). count= how many, in the view many.
+thing= one of {', '.join(x for x in director.THINGS if x not in over)}. It can have a face (tface= calm, happy, star, flat, huge, dizzy, evil, dot, shut) and move (tmove= {', '.join(director.MOVES)}). count= how many, in the view many.
 Also: place= {', '.join(director.PLACES)} (stays until you change it); time= {', '.join(director.TIMES)} (stays until you change it); feel= {', '.join(director.FEELS)}; fx= {', '.join(director.FX)}.
 word= the word in the line where the second picture comes, exactly as it is written.
 
@@ -192,7 +195,7 @@ RULES:
 - The picture shows exactly what the line says at that moment. If the line names somebody, he is in it. Take the thing that is closest to the words, never a random one. The season right now is {now['name']}.
 - One or two pictures for a line. Never the same view twice in a row. Big, close, from below, crowded, empty: always different.
 - The first picture is the strongest one. The last picture stays in your head.
-Return JSON: {{"thumb": "the WEIRDEST character on the screen in this story, one big face: thing=... tface=... (a thing with a face), or santa:hands:dizzy only at Christmas. Not a normal person", "shots": ["the pictures of line 1", "the pictures of line 2", ... exactly {len(lines)} of them]}}"""
+Return JSON: {{"thumb": "the WEIRDEST character on the screen in this story, one big face: thing=... tface=... (a thing with a face){"" if over else ", or santa:hands:dizzy"}. Not a normal person", "shots": ["the pictures of line 1", "the pictures of line 2", ... exactly {len(lines)} of them]}}"""
     for attempt in range(3):
         out = _ask(prompt, 0.7, "shots", True)
         got = [str(q).split(" | ")[-1] for q in out["shots"]] if isinstance(out["shots"], list) else []
@@ -205,6 +208,13 @@ Return JSON: {{"thumb": "the WEIRDEST character on the screen in this story, one
     seen = [[stories.shot(x) for x in g.split(";") if x.strip()] for g in got]
     thumb = stories.shot("poster " + re.sub(r"[^a-z0-9:= ]", "", str(out.get("thumb") or "").lower()))
     thumb = thumb if thumb.get("thing") in director.THINGS or thumb.get("who") and thumb["who"][0].split(":")[0] in director.CAST else None
+    for s in [q for g in seen for q in g] + [thumb or {}]:           # nothing of Christmas in the pictures when it is over
+        if s.get("thing") in over:
+            del s["thing"]
+        if s.get("who"):
+            s["who"] = [":".join(["frank" if w.split(":")[0] == "santa" else "tim", *w.split(":")[1:]]) if w.split(":")[0] in over else w for w in s["who"]]
+    if thumb and not thumb.get("thing") and not thumb.get("who"):
+        thumb = None
     return story | {"thumb": thumb, "cast": {}, "lines": [{"say": x, "shots": seen[i]} for i, x in enumerate(lines)]}
 
 

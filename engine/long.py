@@ -21,7 +21,7 @@ import zipfile
 import requests
 from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 
-from . import bot, google_io, review
+from . import season, bot, google_io, review
 from .bot import NY, github, now
 from .show import CONFIG, out
 
@@ -51,6 +51,8 @@ def ready(memory) -> list[dict]:
         d = memory.read(name) or {}
         if d.get("video") and d.get("at") and dt.datetime.fromisoformat(d["at"]) < now() and d.get("seconds", 0) > 30:
             told = memory.read(f"story_{m[1]}_{m[2]}.json") or {}
+            if told.get("season") == "Christmas" != season.of(now().date())["name"]:          # OWNER RULE: no Christmas after Dec 25
+                continue
             found.append({"key": name, "day": m[1], "place": int(m[2]), "title": d["title"], "video": d["video"], "seconds": d["seconds"], "story": f"{told.get('story') or told.get('number') or told.get('n') or name}"})
     svc = google_io.YouTube("YT_REFRESH_TOKEN").svc
     for i in range(0, len(found), 50):

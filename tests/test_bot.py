@@ -161,7 +161,7 @@ def test_its_own_story_from_start_to_end(monkeypatch):
 def test_the_stories_follow_the_season():
     """OWNER RULE: always the season we are in."""
     name = lambda *d: season.of(dt.date(*d))["name"]
-    assert [name(2026, 12, 25), name(2026, 12, 27), name(2027, 1, 20), name(2027, 3, 28), name(2027, 7, 4), name(2027, 10, 31), name(2027, 11, 25)] == ["Christmas", "New Year", "winter", "Easter", "the Fourth of July", "Halloween", "Thanksgiving"]
+    assert [name(2026, 12, 25), name(2026, 12, 26), name(2027, 1, 20), name(2027, 3, 28), name(2027, 7, 4), name(2027, 10, 31), name(2027, 11, 25)] == ["Christmas", "New Year", "winter", "Easter", "the Fourth of July", "Halloween", "Thanksgiving"]
     for i in range(800):
         assert season.of(dt.date(2026, 12, 1) + dt.timedelta(days=i))["look"] in season.LOOKS
     names = {season.of(dt.date(2027, 1, 1) + dt.timedelta(days=i))["name"] for i in range(365)}
@@ -194,3 +194,20 @@ def test_a_long_story_gets_its_full_length(monkeypatch):
         monkeypatch.setattr(writer, "examples", lambda *a: "")
         words = writer.count(writer.in_steps(170, [], 1, 540, {"name": "x", "about": "y"})["lines"])
         assert (400 if each == 4 else 460) < words < 640, (each, words)
+
+
+def test_christmas_is_over_on_december_26(monkeypatch):
+    """OWNER RULE: Dec 25 is the last day of Christmas. Then New Year."""
+    said = ["In this world, nobody whispers."] + [f"Kenny walks past house number {i}." for i in range(48)]
+    now_ = season.of(dt.date(2026, 12, 26))
+    assert now_["name"] == "New Year" and now_["look"] == "winter"
+    goal = writer.count(said + ["Santa is here."])
+    assert any("Christmas is over" in b for b in writer.problems(said + ["Santa is here."], goal, now_)) and not writer.problems(said + ["Santa is here."], goal, season.of(dt.date(2026, 12, 25)))
+    assert not writer.problems(said + ["He does it himself."], goal, now_)
+    monkeypatch.setattr(writer.gemini, "ask", lambda prompt, *a, **k: {"shots": ["street santa:talk elf:cry ; thing kenny:cry thing=reindeer"] * 49, "thumb": "santa:hands:dizzy"} if "THE STUDIO CAN SHOW" in prompt else {"title": "A Rule 🎆", "idea": "x", "lines": said})
+    monkeypatch.setattr(writer.gemini, "last_was_lite", lambda: False)
+    one = json.dumps(REAL(95, [], 5, now_))
+    assert not re.search("santa|reindeer|elf", one)
+    FILES["story_261225_01.json"] = json.dumps({"title": "Old", "season": "summer", "seconds": 95})
+    bot.plan()
+    assert json.loads(FILES["story_261225_01.json"])["season"] == "Christmas", "a story of another season that is not made yet is written again"

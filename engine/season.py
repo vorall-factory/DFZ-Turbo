@@ -4,6 +4,9 @@ import datetime as dt
 
 LOOKS = ("christmas", "winter", "spring", "summer", "fall", "halloween")
 
+ONLY_CHRISTMAS = {"santa", "elf", "reindeer", "xmastree", "gingerbread"}         # people and things the studio shows only then
+CHRISTMAS_WORDS = r"\b(christmas|xmas|santa|elf|elves|reindeer|gingerbread|naughty list|sleigh)"
+
 
 def easter(y: int) -> dt.date:
     a, b, c = y % 19, y // 100, y % 100
@@ -18,10 +21,10 @@ def of(day: dt.date) -> dict:
     k, e = (day.month, day.day), easter(day.year)
     thanks = dt.date(day.year, 11, 22 + (3 - dt.date(day.year, 11, 1).weekday()) % 7)
     found = lambda look, name, about: {"look": look, "name": name, "about": about}
-    if (12, 1) <= k <= (12, 26):
+    if (12, 1) <= k <= (12, 25):                                   # OWNER RULE: Dec 25 is the last day of Christmas
         return found("christmas", "Christmas", "Christmas: Santa, elves, reindeer, the naughty list, gifts nobody wanted, trees, lights, snowmen, gingerbread, cookies, carols, ugly sweaters, chimneys, family visits")
-    if k >= (12, 27) or k <= (1, 3):
-        return found("winter", "New Year", "New Year: the countdown, midnight, resolutions that come true, the last minute of the year, giving gifts back, a new calendar, staying awake, snow")
+    if k >= (12, 26) or k <= (1, 3):
+        return found("winter", "New Year", "New Year: the countdown that goes wrong, midnight, resolutions that come true too well, the last minute of the year that will not end, a new calendar, the old year that does not want to leave, tomorrow comes too early, staying awake, the big shiny ball on the square, party hats, noise makers, confetti that never stops, a wish for the new year, everybody starts something new, the first day of the year, clocks, snow")
     if (2, 5) <= k <= (2, 14):
         return found("winter", "Valentine's Day", "Valentine's week, only silly: hearts, chocolate, cards for the wrong person, everybody likes the wrong thing (no real romance), snow")
     if k <= (3, 5):

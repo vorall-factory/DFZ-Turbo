@@ -235,6 +235,13 @@ def plan() -> int:
             continue
         tries = memory.read("attempts.json") or {}
         name = f"{day}_{place:02d}"
+        if story.get("season") and story["season"] != season.of(dt.datetime.strptime(day, "%y%m%d").date())["name"] and at - now() > dt.timedelta(minutes=75):
+            try:                                                   # written for another season and not made yet: a new story
+                write_story(memory, day, place, seconds)
+            except RuntimeError as e:
+                print(f"[bot] {name}: {e}")
+                failed.append(name)
+                continue
         if tries.get(name, 0) == 3 and at - now() > dt.timedelta(minutes=75):      # it failed 3 times: a new story instead, once
             try:
                 write_story(memory, day, place, seconds)

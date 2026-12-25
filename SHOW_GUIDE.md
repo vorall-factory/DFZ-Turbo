@@ -1,6 +1,7 @@
 # KENNY - the owner's rules (Jimmy, Dec 24, 2026)
 - Every story starts with "In this world". Kenny is a mutant with superpowers: he changes gravity, lifts things, freezes, flips. It never goes the way he planned.
 - **The stories are always about the season we are in**, crazy and silly: now Christmas, then New Year, deep winter, and so on through the whole year. `engine/season.py` knows the season of every day, and the street changes with it (snow, flowers, green, falling leaves).
+- **Dec 25 is the last day of Christmas.** From Dec 26 to Jan 3 every new story is about New Year, then winter. Videos that were already made are still posted. (Jimmy, Dec 25, 2026)
 - The world looks as real as possible: real houses, brick, snow, light. The people are block people with giant block arms and simple drawn faces.
 - Kenny's look is approved ("perfect i love it"): spiky black hair with a glowing blue streak, black hoodie with a lightning bolt, one bigger arm with blue energy under the skin.
 - All characters are our own designs. No Roblox or other company's names, characters or logos, and no copied stories.
