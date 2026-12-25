@@ -223,8 +223,7 @@ def call_long(memory: Memory) -> None:
     """GitHub sometimes forgets to start the long video at its time. Then this starts it: on its days, from 10 in the morning."""
     try:
         t = now()
-        days = [str(x)[:3].lower() for x in CONFIG.get("long", {}).get("days", [])]
-        if t.strftime("%a").lower() not in days or not 10 <= t.hour < 19 or f"long_{code(t.date())}.json" in memory.names:
+        if t.day not in CONFIG["long"]["dates"] or not 10 <= t.hour < 19 or f"long_{code(t.date())}.json" in memory.names:
             return
         runs = github("GET", "/actions/workflows/long.yml/runs?per_page=1").get("workflow_runs") or []
         if runs and (runs[0]["status"] != "completed" or t - dt.datetime.fromisoformat(runs[0]["created_at"].replace("Z", "+00:00")) < dt.timedelta(minutes=90)):
@@ -319,7 +318,7 @@ def save_story(story: dict, name: str) -> None:
 
 def describe(story: dict) -> str:
     """What it is about, without the secret."""
-    return f"{story.get('idea', '').strip()}\n\nWhat should Kenny do next? Tell him 👇\n\n#shorts #funny #animation"
+    return f"{story.get('idea', '').strip()}\n\nWhat should Kenny do next? Tell him 👇"
 
 
 def finish(day: str, place: int) -> int:
