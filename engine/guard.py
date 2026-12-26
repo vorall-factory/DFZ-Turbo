@@ -13,11 +13,11 @@ from __future__ import annotations
 import datetime as dt
 import re
 
-SHORTS, SECONDS = 10, {95: 5, 170: 5}                              # 5 of 1:35 and 5 of 2:50 a day
-TIMES = ["07:00", "11:30", "13:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"]
+SHORTS, SECONDS = 3, {95: 2, 170: 1}                              # OWNER RULE (Jimmy, Dec 26, 2026): 3 a day on every block channel
+TIMES = ["07:00", "13:00", "18:00"]
 LONG_DATES, LONG_MINUTES, LONG_AT = [1, 15], [8, 10], "14:30"              # 2 long videos a month
 NARRATOR = "am_echo"
-MOST = 30                                                          # a normal day is 10 or 11, a day of catching up is 21
+MOST = 10                                                          # a normal day is 3 or 4, a day of catching up is 7
 
 NEVER = {
     "sexual": r"\bsex|\bporn|\bnude|\bnaked|\bboobs?\b|\bpenis|\bvagina|\berotic|\bhorny|\bbikini|\bstripper",

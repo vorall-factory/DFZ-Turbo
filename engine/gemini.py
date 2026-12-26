@@ -1,12 +1,7 @@
-"""Gemini (free tier) JSON helper: up to 3 keys, model fallbacks and retries.
+"""Gemini JSON helper: ONE key, model fallbacks and retries.
 
-KEYS (GitHub secrets): GEMINI_API_KEY, GEMINI_API_KEY_2, GEMINI_API_KEY_3 - the 2nd and 3rd are backups and optional.
-Google counts the free limit per PROJECT, so each key must come from its own Google project to add real room.
-
-OWNER RULE - once a key is used up, the bot uses the other ones:
-  the best model on key 1, then key 2, then key 3; only when every key is used up for it does the next model get tried.
-  A used-up key (429) is skipped right away - no waiting. If every key is busy, one 1-minute wait (a per-minute limit
-  clears), then the next model.
+OWNER RULE (Jimmy, Dec 26, 2026: "from now on no more abusing the key"): one key from one Google project, GEMINI_API_KEY.
+When its limit is used up the bot stops and goes on the next day. It never switches to another key or project to get around a limit.
 """
 from __future__ import annotations
 
@@ -17,7 +12,7 @@ import time
 import requests
 
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-KEY_SECRETS = ("GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3")
+KEY_SECRETS = ("GEMINI_API_KEY",)
 MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-pro-latest"]
 USED_UP = "429"
 # OWNER RULE - accuracy first: the free limit on the best model is small, so it is kept for the clinical reviews.
