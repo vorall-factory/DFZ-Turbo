@@ -2,10 +2,10 @@
 show: Kenny
 timezone: America/New_York
 long: {dates: [1, 15], minutes: [8, 10], fps: 24, title: "In This World ⚡ Kenny's CRAZIEST Superpower Stories"}    # 1920x1080. OWNER RULE (Dec 25, 2026): 2 a month, on the 1st and the 15th, 8 to 10 minutes, give or take
-short: {a_day: 10, seconds: {95: 5, 170: 5}, fps: 24}         # 5 of 1:35 and 5 of 2:50 a day
+short: {a_day: 3, seconds: {95: 2, 170: 1}, fps: 24}         # OWNER RULE (Jimmy, Dec 26, 2026): 3 a day on every block channel. 1:35 and 2:50 take turns
 
 post_times:            # New York time, the same as the other channels
-  short: ["07:00", "11:30", "13:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"]
+  short: ["07:00", "13:00", "18:00"]
 
 posting:
   active: true             # Jimmy said: make it live (Dec 24, 2026)
