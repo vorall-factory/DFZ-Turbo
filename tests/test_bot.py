@@ -42,6 +42,10 @@ def pretend(monkeypatch):
         x.clear()
     YouTube.full = False
     monkeypatch.setitem(CONFIG, "posting", CONFIG["posting"] | {"active": True, "from": dt.date(2026, 12, 25)})
+    monkeypatch.setitem(CONFIG, "short", CONFIG["short"] | {"a_day": 10})        # these tests try the machine with a full day of ten
+    monkeypatch.setitem(CONFIG, "post_times", CONFIG["post_times"] | {"short": ["07:00", "11:30", "13:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"]})
+    monkeypatch.setattr(bot.guard, "SHORTS", 10)
+    monkeypatch.setattr(bot.guard, "TIMES", CONFIG["post_times"]["short"])
     monkeypatch.setattr(bot, "now", lambda: dt.datetime(2026, 12, 24, 20, 0, tzinfo=bot.NY))
     monkeypatch.setattr(bot.google_io, "Drive", Drive)
     monkeypatch.setattr(bot.google_io, "YouTube", YouTube)
@@ -235,3 +239,17 @@ def test_the_thumbnail_is_about_its_story():
     for s in stories.STORIES:
         c = director.cover(s)
         assert c["who"][0].startswith("kenny") and (c.get("thing") in director.THINGS or c["who"][1].split(":")[0] in director.CAST)
+
+
+def test_three_a_day(pretend, monkeypatch):
+    """OWNER RULE (Dec 26, 2026): 3 Shorts a day, and nothing more is written, made or planned."""
+    monkeypatch.setitem(CONFIG, "short", CONFIG["short"] | {"a_day": 3})
+    monkeypatch.setitem(CONFIG, "post_times", CONFIG["post_times"] | {"short": ["07:00", "13:00", "18:00"]})
+    monkeypatch.setattr(bot.guard, "SHORTS", 3)
+    monkeypatch.setattr(bot.guard, "TIMES", ["07:00", "13:00", "18:00"])
+    for _ in range(3):
+        bot.plan()
+    day = "261225"
+    assert {n for n in FILES if n.startswith("story_" + day)} == {f"story_{day}_{p:02d}.json" for p in (1, 2, 3)}
+    assert all(p <= 3 for _, p in STARTED) and len(POSTED) <= 3
+    assert [f"{s[2]:%H:%M}" for s in bot.slots(dt.datetime(2026, 12, 27, tzinfo=bot.NY), dt.datetime(2026, 12, 27, 23, 59, tzinfo=bot.NY))] == ["07:00", "13:00", "18:00"]
